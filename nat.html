@@ -53,7 +53,15 @@ function read() {
     const n = parseInt(m[2], 36); if (!by.has(n)) by.set(n, []);
     by.get(n).push({ name: m[1] === '9' ? '' : NAMES[+m[1]], time: m[3] ? `${m[3]}:${m[4]}` : '' });
   }
-  const days = [...by].sort((a, b) => a[0] - b[0]).map(([n, items]) => ({ n, d: dayAt(n), items: items.sort((a, b) => a.time.localeCompare(b.time)) }));
+  // Helper links only say that there is training or an activity, never which one: one hex digit per entry above
+  const list = (q.get('e') || '').split('-'), marks = q.get('a') || '';
+  if (/^[0-9a-f]+$/.test(marks) && marks.length === list.length) list.forEach((e, i) => {
+    const n = parseInt(marks[i], 16), items = by.get(parseInt(e.slice(1, 4), 36)); if (!n || !items) return;
+    const time = e.length > 4 ? `${e.slice(4, 6)}:${e.slice(6, 8)}` : '', it = items.find(x => x.time === time && !x.extra);
+    if (it && n & 3) it.name = [n & 1 && 'มีอบรม', n & 2 && 'มีกิจกรรม'].filter(Boolean).join(' และ');
+    if (n & 4) items.push({ name:'มีอบรม', time:'', extra:true }); if (n & 8) items.push({ name:'มีกิจกรรม', time:'', extra:true });
+  });
+  const days = [...by].sort((a, b) => a[0] - b[0]).map(([n, items]) => ({ n, d: dayAt(n), items: items.sort((a, b) => !!a.extra - !!b.extra || a.time.localeCompare(b.time)) }));
   const iss = /^[0-9a-z]{3}$/.test(q.get('d') || '') ? dayAt(parseInt(q.get('d'), 36)) : null;
   return { days, helper: q.get('k') === 'h', code: (q.get('c') || '').replace(/[^A-Z0-9]/g, '').slice(0, 6), tel: (q.get('t') || '').replace(/[^0-9+]/g, ''), who: dec(q.get('n') || '').slice(0, 40), place: dec(q.get('p') || '').slice(0, 80), iss };
 }
@@ -61,7 +69,7 @@ const itemText = i => [i.name, i.time && `เวลา ${i.time} น.`].filter(B
 // One event per date and time. The title stays neutral because it shows on a locked screen.
 function events(s) {
   const out = [];
-  s.days.forEach(x => { const t = new Map(); x.items.forEach(i => t.set(i.time, [...(t.get(i.time) || []), i.name].filter(Boolean))); t.forEach((names, time) => out.push({ x, time, names })); });
+  s.days.forEach(x => { const t = new Map(); x.items.filter(i => !i.extra).forEach(i => t.set(i.time, [...(t.get(i.time) || []), i.name].filter(Boolean))); const more = x.items.filter(i => i.extra).map(i => i.name); t.forEach((names, time) => out.push({ x, time, names: [...new Set([...names, ...more])] })); });
   return out;
 }
 const title = s => s.helper ? `เตือนวันนัดหมาย${s.who ? ' ' + s.who : ''}` : 'วันนัดหมาย';
