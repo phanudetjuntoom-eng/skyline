@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<meta name="referrer" content="no-referrer"/>
+<meta name="theme-color" content="#ffffff"/>
+<title>วันนัดหมาย</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f6f7fc; color: #00263f; font: 400 18px/1.6 Sarabun, 'Noto Sans Thai', sans-serif; }
+main { max-width: 540px; margin: 0 auto; padding: 26px 18px 48px; }
+h1, h2, .big, .btn { font-family: 'IBM Plex Sans Thai', Sarabun, sans-serif; }
+h1 { font-size: 24px; line-height: 1.4; }
+h2 { font-size: 19px; margin: 32px 0 6px; }
+.sub { color: #46536a; font-size: 16px; }
+.next { background: #2e308d; color: #fff; border-radius: 16px; padding: 22px; margin: 18px 0; }
+.next .big { font-size: 30px; font-weight: 700; line-height: 1.35; }
+.next p + p { margin-top: 6px; }
+.next .left { font-weight: 600; color: #ffd978; font-size: 20px; }
+.btn { display: block; width: 100%; padding: 15px 18px; border-radius: 12px; border: 1px solid #2e308d; background: #fff; color: #2e308d; font-size: 18px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; margin-top: 10px; }
+.btn.main { background: #2e308d; color: #fff; }
+.btn:focus-visible, a:focus-visible { outline: 3px solid #d9a520; outline-offset: 2px; }
+.tip { font-size: 15.5px; color: #46536a; margin-top: 10px; }
+ul { list-style: none; }
+li { padding: 13px 0; border-top: 1px solid #dfe3ef; }
+li b { display: block; font-weight: 600; }
+li span { display: block; font-size: 16px; color: #46536a; }
+li a { font-size: 16px; color: #2e308d; display: block; width: fit-content; padding: 6px 0; }
+li.past { color: #69748a; } li.past b { text-decoration: line-through; }
+.foot { margin-top: 28px; font-size: 15px; color: #46536a; }
+</style>
+</head>
+<body>
+<main id="app"><h1>วันนัดหมาย</h1><p class="sub">กำลังเปิด</p></main>
+<noscript><p style="padding:20px">ต้องเปิดใช้ JavaScript จึงจะเห็นวันนัด</p></noscript>
+<script>
+// Everything shown here comes from the link itself (after "#"). Nothing is sent or stored.
+const NAMES = ['รายงานตัว','กิจกรรมใจพร้อม','กิจกรรมน้องพี่','กิจกรรมเสพซ้ำ','อบรมเมาแล้วขับ','อบรมธรรมะ','ทำบริการสังคม'];
+const app = document.getElementById('app'), pad = n => String(n).padStart(2, '0');
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const dec = t => { try { return new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); } catch { return ''; } };
+const dayAt = n => new Date(Date.UTC(2025, 0, 1 + n));
+const long = d => new Intl.DateTimeFormat('th-TH', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC' }).format(d);
+const ymd = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
+
+function read() {
+  const q = new URLSearchParams(location.hash.slice(1)), by = new Map();
+  for (const e of (q.get('e') || '').split('-')) {
+    const m = /^([0-69])([0-9a-z]{3})(?:([01]\d|2[0-3])([0-5]\d))?$/.exec(e); if (!m) continue;
+    const n = parseInt(m[2], 36); if (!by.has(n)) by.set(n, []);
+    by.get(n).push({ name: m[1] === '9' ? '' : NAMES[+m[1]], time: m[3] ? `${m[3]}:${m[4]}` : '' });
+  }
+  const days = [...by].sort((a, b) => a[0] - b[0]).map(([n, items]) => ({ n, d: dayAt(n), items: items.sort((a, b) => a.time.localeCompare(b.time)) }));
+  const iss = /^[0-9a-z]{3}$/.test(q.get('d') || '') ? dayAt(parseInt(q.get('d'), 36)) : null;
+  return { days, helper: q.get('k') === 'h', code: (q.get('c') || '').replace(/[^A-Z0-9]/g, '').slice(0, 6), tel: (q.get('t') || '').replace(/[^0-9+]/g, ''), who: dec(q.get('n') || '').slice(0, 40), place: dec(q.get('p') || '').slice(0, 80), iss };
+}
+const itemText = i => [i.name, i.time && `เวลา ${i.time} น.`].filter(Boolean).join(' ');
+// One event per date and time. The title stays neutral because it shows on a locked screen.
+function events(s) {
+  const out = [];
+  s.days.forEach(x => { const t = new Map(); x.items.forEach(i => t.set(i.time, [...(t.get(i.time) || []), i.name].filter(Boolean))); t.forEach((names, time) => out.push({ x, time, names })); });
+  return out;
+}
+const title = s => s.helper ? `เตือนวันนัดหมาย${s.who ? ' ' + s.who : ''}` : 'วันนัดหมาย';
+const span = ({ x, time }) => {
+  if (!time) { const e = new Date(x.d); e.setUTCDate(e.getUTCDate() + 1); return [ymd(x.d), ymd(e)]; }
+  const [h, m] = time.split(':').map(Number), a = new Date(x.d.getTime() + ((h - 7) * 60 + m) * 6e4), b = new Date(a.getTime() + 36e5);   // Thailand is UTC+7
+  const f = d => `${ymd(d)}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`; return [f(a), f(b)];
+};
+const note = (s, e) => [e.names.join(', '), !s.helper && s.place, s.tel && 'โทร. ' + s.tel].filter(Boolean).join(' / ');
+function ics(s, list) {
+  const esc = t => t.replace(/[\\;,]/g, c => '\\' + c);
+  const fold = l => { const enc = new TextEncoder(); let out = '', n = 0; for (const c of l) { const w = enc.encode(c).length; if (n + w > 73) { out += '\r\n '; n = 1; } out += c; n += w; } return out; };
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nat//TH','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  list.forEach(e => {
+    const [a, b] = span(e), v = e.time ? '' : ';VALUE=DATE', text = note(s, e);
+    L.push('BEGIN:VEVENT', `UID:${s.code || 'nat'}-${s.helper ? 'h' : 's'}-${ymd(e.x.d)}${e.time.replace(':', '')}@nat`, 'DTSTAMP:' + stamp, `DTSTART${v}:${a}`, `DTEND${v}:${b}`, 'SUMMARY:' + esc(title(s)));
+    if (text) L.push('DESCRIPTION:' + esc(text));
+    (e.time ? ['-P3D','-P1D','-PT2H'] : ['-P2DT15H','-PT15H','PT7H']).forEach(t => L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + esc(title(s)),'TRIGGER:' + t,'END:VALARM'));
+    L.push('END:VEVENT');
+  });
+  return L.concat('END:VCALENDAR', '').map(fold).join('\r\n');
+}
+const gcal = (s, e) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action:'TEMPLATE', text:title(s), dates:span(e).join('/'), details:note(s, e) });
+
+function show() {
+  const s = read(); app.textContent = '';
+  if (!s.days.length) { app.append(el('h1', 'เปิดวันนัดไม่ได้'), el('p', 'ลิงก์ไม่ครบ ลองสแกน QR ใหม่อีกครั้ง หรือติดต่อเจ้าหน้าที่ที่ให้ QR นี้มา', 'sub')); return; }
+  const now = new Date(Date.now() + 7 * 36e5), today = Math.floor((now - Date.UTC(2025, 0, 1)) / 864e5), next = s.days.find(x => x.n >= today), coming = events(s).filter(e => e.x.n >= today);
+  app.append(el('h1', s.helper ? `ฝากช่วยเตือนวันนัดหมาย${s.who ? 'ของ ' + s.who : ''}` : 'วันนัดหมายของคุณ'));
+  if (s.helper) app.append(el('p', 'ช่วยเตือนล่วงหน้า 1 วัน และอีกครั้งในเช้าวันนัด', 'sub'));
+  const box = el('div', '', 'next');
+  if (next) {
+    const left = next.n - today;
+    box.append(el('p', left === 0 ? 'นัดวันนี้' : left === 1 ? 'นัดพรุ่งนี้' : `นัดถัดไป อีก ${left} วัน`, 'left'), el('p', long(next.d), 'big'));
+    next.items.map(itemText).filter(Boolean).forEach(t => box.append(el('p', t)));
+    if (s.place) box.append(el('p', 'ที่ ' + s.place));
+  } else box.append(el('p', 'ผ่านครบทุกวันนัดแล้ว', 'big'));
+  app.append(box);
+  if (coming.length) {
+    const b = el('button', 'เพิ่มทุกวันนัดลงปฏิทินมือถือ', 'btn main');
+    b.onclick = () => { const a = el('a'), u = URL.createObjectURL(new Blob([ics(s, coming)], { type:'text/calendar;charset=utf-8' })); a.href = u; a.download = 'nat.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); };
+    app.append(b);
+  }
+  if (s.tel) { const a = el('a', `โทรสอบถาม ${s.tel}`, 'btn'); a.href = 'tel:' + s.tel; app.append(a); }
+  if (coming.length) app.append(el('p', 'กดเพิ่มแล้วให้เปิดไฟล์ที่ได้และกดบันทึก จากนั้นเปิดปฏิทินดูว่ามีวันนัดและตั้งเตือนไว้แล้ว ถ้าเปิดไฟล์ไม่ได้ ให้กดเพิ่มทีละวันด้านล่าง หรือจับภาพหน้าจอนี้เก็บไว้', 'tip'));
+  app.append(el('h2', `วันนัดทั้งหมด ${s.days.length} วัน`));
+  const ul = el('ul');
+  s.days.forEach(x => {
+    const li = el('li', '', x.n < today ? 'past' : ''); li.append(el('b', long(x.d)));
+    x.items.map(itemText).filter(Boolean).forEach(t => li.append(el('span', t)));
+    if (x.n >= today) events({ ...s, days: [x] }).forEach(e => { const a = el('a', `เพิ่มใน Google ปฏิทิน${e.time ? ' ' + e.time : ''}`); a.href = gcal(s, e); a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); });
+    ul.append(li);
+  });
+  app.append(ul, el('p', [s.code && `รหัส ${s.code.slice(0, 3)}-${s.code.slice(3)}`, s.iss && `ข้อมูล ณ ${long(s.iss)}`, 'ถ้ามีการเลื่อนนัด ให้ยึดวันที่เจ้าหน้าที่แจ้งล่าสุด'].filter(Boolean).join(' / '), 'foot'));
+}
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
