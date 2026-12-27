@@ -838,6 +838,30 @@ html[data-theme="light"] .field input[type="time"] { color-scheme: light; }
 .tr-save span { flex: 1 1 260px; }
 @media (min-width: 1400px) { .content > #track { grid-column: 1; } .content > .plan { grid-row: 2 / span 6; } }
 
+.btn-primary:hover, .btn-primary:focus { color: #fff; }
+/* ===== Trial banner, moved dates, editable holidays ===== */
+.trial { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 18px; border: 1px solid var(--gold-line); border-radius: var(--radius); background: rgba(217,165,32,.1); font-size: 14.5px; color: var(--ink); }
+.trial p { flex: 1 1 300px; }
+.trial b { color: var(--text); font-weight: 600; }
+.bk-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.bk-alert[hidden] { display: none; }
+.bk-alert span { flex: 1 1 260px; }
+.mv-btn { font: 500 13px/1.4 var(--sans); color: var(--accent2); background: none; border: 0; border-bottom: 1px solid currentColor; cursor: pointer; margin-left: 10px; padding: 4px 0 0; }
+.mv-note { display: block; font: 400 13px/1.6 var(--sans); color: var(--gold); }
+#dlg-move, #dlg-hol, #dlg-guide { width: min(560px, calc(100vw - 32px)); }
+.form-stack { display: grid; gap: 14px; font-size: 14.5px; color: var(--ink); }
+.form-stack .bad { color: var(--gold); font-weight: 600; }
+.form-stack .stop { color: #b3261e; font-weight: 600; }
+html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
+.form-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.hol-list { list-style: none; max-height: 42vh; overflow-y: auto; border-top: 1px solid var(--border); }
+.hol-list li { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.hol-list li > span { flex: 1; } .hol-list small { display: block; color: var(--muted); font-size: 13px; }
+.hol-list .gone > span { text-decoration: line-through; color: var(--muted); }
+.guide { padding-left: 22px; display: grid; gap: 12px; font-size: 15px; line-height: 1.7; color: var(--ink); }
+.guide b { color: var(--text); font-weight: 600; }
+@media (min-width: 1400px) { .content > .trial { grid-column: 1 / -1; } .content > .plan { grid-row: 3 / span 6; } }
+
 </style>
 </head>
 <body>
@@ -945,11 +969,15 @@ html[data-theme="light"] .field input[type="time"] { color-scheme: light; }
     <!-- Content -->
     <div class="content">
 
+      <!-- Trial banner: set TRIAL to false in the script to remove it -->
+      <div class="trial" id="trial"><p><b>เวอร์ชันทดลอง</b> ใช้ข้อมูลสมมติเท่านั้น และตรวจวันนัดกับสมุดทุกครั้ง</p><button class="btn" id="guideBtn">วิธีใช้</button><button class="btn" id="sampleBtn">ใส่ข้อมูลตัวอย่าง</button></div>
+
       <!-- Clock and upcoming days -->
       <div class="card today" id="today">
         <div><div class="clock-time" id="clockTime" role="timer" aria-label="เวลาประเทศไทย">--:--:--</div><div class="clock-date" id="clockDate"></div></div>
         <ul class="ev-list" id="evList" aria-label="วันหยุดและวันสำคัญที่จะถึง"></ul>
-        <div class="ev-foot"><div class="ev-alert" id="evAlert" role="status" hidden></div><button class="btn" id="evAll">ดูวันหยุดและวันสำคัญทั้งหมด</button></div>
+        <div class="ev-warn bk-alert" id="bkAlert" role="status" style="grid-column:1/-1" hidden><span id="bkText"></span><button class="btn" id="bkNow">สำรองตอนนี้</button></div>
+        <div class="ev-foot"><div class="ev-alert" id="evAlert" role="status" hidden></div><button class="btn" id="holBtn">แก้วันหยุด</button><button class="btn" id="evAll">ดูวันหยุดและวันสำคัญทั้งหมด</button></div>
       </div>
 
       <!-- Setup card -->
@@ -1124,7 +1152,7 @@ html[data-theme="light"] .field input[type="time"] { color-scheme: light; }
         <div class="card-title">ติดตามการมา</div>
         <div class="tr-bar"><div class="tr-tabs" id="trTabs"></div><input type="search" id="trFind" placeholder="ค้นรหัส เช่น K7M" aria-label="ค้นรหัสใบนัด" autocomplete="off"/></div>
         <ul class="tr-list" id="trList"></ul>
-        <div class="tr-foot"><p>เก็บเฉพาะรหัสใบนัด วันนัด กิจกรรม และผลการมา ไว้ในเบราว์เซอร์เครื่องนี้ ไม่เก็บชื่อ คดี หรือที่อยู่ ถ้าล้างข้อมูลเบราว์เซอร์แล้วรายการจะหาย ควรสำรองไฟล์สม่ำเสมอ</p><button class="btn" id="trOut">สำรองไฟล์</button><button class="btn" id="trIn">เปิดไฟล์สำรอง</button><input type="file" id="trFile" accept="application/json,.json" hidden/></div>
+        <div class="tr-foot"><p>เก็บรหัสใบนัด วันที่มีคำพิพากษา พื้นที่ที่เลือก วันนัด เหตุผลที่เลื่อน กิจกรรม และผลการมา ไว้ในเบราว์เซอร์เครื่องนี้ ไม่เก็บชื่อ คดี หรือที่อยู่ ถ้าล้างข้อมูลเบราว์เซอร์แล้วรายการจะหาย ควรสำรองไฟล์สม่ำเสมอ</p><button class="btn" id="trOut">สำรองไฟล์</button><button class="btn" id="trIn">เปิดไฟล์สำรอง</button><input type="file" id="trFile" accept="application/json,.json" hidden/></div>
       </div>
 
       <!-- Appointment calendar -->
@@ -1185,6 +1213,27 @@ html[data-theme="light"] .field input[type="time"] { color-scheme: light; }
   <p class="helper-foot" id="helpFoot"></p>
 </section>
 
+<dialog id="dlg-move"><div class="dlg-head"><h3 id="mvTitle"></h3><button class="btn" onclick="this.closest('dialog').close()">ปิด</button></div><div class="dlg-body form-stack">
+  <p id="mvOld"></p>
+  <div class="field"><label for="mvDate">วันใหม่</label><input type="date" id="mvDate"/></div>
+  <div class="field"><label for="mvWhy">เหตุผล</label><select id="mvWhy"></select></div>
+  <p id="mvInfo" role="status"></p>
+  <div class="form-btns"><button class="btn btn-primary" id="mvSave">เลื่อนนัด</button><button class="btn" id="mvUndo">กลับไปใช้วันเดิม</button></div>
+</div></dialog>
+<dialog id="dlg-hol"><div class="dlg-head"><h3>แก้วันหยุด</h3><button class="btn" onclick="this.closest('dialog').close()">ปิด</button></div><div class="dlg-body form-stack">
+  <p>ใช้เมื่อมีประกาศวันหยุดเพิ่มหรือยกเลิก วันนัดที่กำลังคำนวณจะเปลี่ยนตามทันที ต้องตั้งให้ตรงกันทุกเครื่อง</p>
+  <div class="field"><label for="holDate">วันที่</label><input type="date" id="holDate"/></div>
+  <div class="field"><label for="holName">ชื่อวันหยุด</label><input type="text" id="holName" maxlength="60" autocomplete="off" placeholder="เช่น วันหยุดพิเศษตามมติ ครม."/></div>
+  <div class="form-btns"><button class="btn btn-primary" id="holAdd">เพิ่มวันหยุด</button><button class="btn" id="holOut">ส่งออกไฟล์</button><button class="btn" id="holIn">เปิดไฟล์จากเครื่องอื่น</button><button class="btn" id="holReset">คืนค่าเดิม</button><input type="file" id="holFile" accept="application/json,.json" hidden/></div>
+  <ul class="hol-list" id="holList"></ul>
+</div></dialog>
+<dialog id="dlg-guide"><div class="dlg-head"><h3>วิธีใช้</h3><button class="btn" onclick="this.closest('dialog').close()">ปิด</button></div><div class="dlg-body"><ol class="guide">
+  <li><b>คำนวณวันนัด</b> ใส่วันที่มีคำพิพากษา เลือกพื้นที่และจำนวนครั้ง ถ้าขอเลื่อนบางครั้ง กด "เลื่อนวัน" ในตาราง</li>
+  <li><b>เพิ่มกิจกรรม</b> เลือกกิจกรรมหรือบริการสังคม แล้วเลือกวันนัดหรือวันอื่น</li>
+  <li><b>ออกใบนัด</b> กรอกชื่อและเลขคดี แล้วกดพิมพ์ใบนัด หรือส่ง QR ให้เจ้าตัวและผู้ช่วยเตือน</li>
+  <li><b>บันทึกไว้ติดตาม</b> แล้วจดรหัสใบนัดไว้ในสมุดหรือแฟ้ม เพราะระบบไม่เก็บชื่อ</li>
+  <li><b>วันนัด</b> เปิด "ติดตามการมา" แล้วกด มาครบ มาไม่ครบ หรือไม่ได้มา ก่อนเลิกงานให้สำรองไฟล์</li>
+</ol><p class="act-lead" style="margin:16px 0 0">ก่อนทำคนถัดไป กด "เริ่มคนใหม่" ทุกครั้ง</p></div></dialog>
 <!-- Overlay -->
 <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
@@ -3798,7 +3847,7 @@ function applyPreset(date, key) {
 }
 
 // ==================== COMPUTE ====================
-function computeRows() {
+function computeBaseRows() {
   const startVal = document.getElementById('startDate').value;
   if (!startVal) return [];
 
@@ -4320,7 +4369,7 @@ function flagHolidays() {
       if (!cell.querySelector('.hol-note')) { const s = document.createElement('span'); s.className = 'hol-note'; s.textContent = 'ตรงกับ' + ev[1]; cell.append(s); }
     }
   });
-  const msg = [];
+  const msg = planNotes(computeRows());
   if (hits.length) msg.push(`ครั้งที่ ${hits.join(', ')} ตรงกับวันหยุดราชการ โปรดตรวจวันนัดก่อนใช้`);
   if (beyond.length) msg.push(`ตั้งแต่ครั้งที่ ${beyond[0]} เกินปี ${EV_LAST_YEAR+543} ซึ่งยังไม่มีข้อมูลวันหยุด`);
   const w = document.getElementById('evWarn'); w.hidden = !msg.length; w.innerHTML = msg.join('<br>');
@@ -4344,6 +4393,7 @@ const isoDate = iso => { const [y, m, d] = iso.split('-').map(Number); return ne
 function actDays(a, rows) {
   const row = a.when && rows.find(r => r.index === a.when), start = a.when ? row && row.iso : a.date;
   if (!start) return [];
+  if (a.fx && a.fx.from === start) return a.fx.days;   // reopened slip: the days already given
   const n = ACT_TYPES[a.t].days, skip = n > 1 && a.skip, out = [], d = isoDate(start);
   while (out.length < n) { if (!skip || !isNonWorking(d)) out.push(fmtISO(d)); d.setDate(d.getDate() + 1); }
   return out;
@@ -4404,13 +4454,14 @@ function dayText({ a, type, days }, iso) {
 }
 function renderDayRows(plan) {
   const body = document.querySelector('#resultTable tbody'), today = startOfDay(new Date());
-  body.querySelectorAll('.act-row, .day-do').forEach(x => x.remove());
+  body.querySelectorAll('.act-row, .day-do, .mv-btn, .mv-note').forEach(x => x.remove());
   const trs = [...body.children]; let k = 0;
   const li = (cls, text) => `<li><i class="${cls}"></i><span>${text}</span></li>`;
   plan.forEach(({ iso, row, items }) => {
     const list = items.map(x => li(x.type.svc ? 'key-svc' : 'key-act', dayText(x, iso))).join('');
     if (row) {
-      const tr = trs[k++];
+      const tr = trs[k++], at = tr.querySelector('.td-date');
+      at.insertAdjacentHTML('afterend', `<button class="mv-btn" data-mv="${row.index}">${row.from ? 'แก้การเลื่อน' : 'เลื่อนวัน'}</button>${row.from ? `<span class="mv-note">เลื่อนจาก ${fmtTHShort(isoDate(row.from))} ${row.why}</span>` : ''}`);
       if (list) tr.querySelector('.td-date').parentNode.insertAdjacentHTML('beforeend', `<ul class="day-do">${li('key-meet', `รายงานตัวครั้งที่ ${row.index}`)}${list}</ul>`);
       return;
     }
@@ -4446,14 +4497,17 @@ function renderPerson() {
   const who = document.getElementById('planWho'), text = [val('pName'), val('pCase')].filter(Boolean).join(' คดี ');
   who.textContent = text ? 'ใบนัดของ ' + text : ''; who.hidden = !text;
 }
+function clearPerson() {
+  ['pName','pCase','pArea','pAddr','pTime','qrLabel','startDate','actDate','actTime'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('qrOk').checked = document.getElementById('qrHide').checked = false;
+  slipCode = newCode(); acts = []; moves = {}; pins = null; safeSig = '';
+}
 function initPerson() {
   const ids = ['pName','pCase','pArea','pAddr','pPlace','pTime'];
   ids.forEach(id => document.getElementById(id).addEventListener('input', renderPerson));
   document.getElementById('pNew').addEventListener('click', () => {
     if (!confirm('ล้างชื่อ เลขคดี ที่อยู่ กิจกรรม และวันที่มีคำพิพากษา เพื่อเริ่มคนใหม่?')) return;
-    ['pName','pCase','pArea','pAddr','pTime','qrLabel','startDate','actDate','actTime'].forEach(id => { document.getElementById(id).value = ''; });
-    document.getElementById('qrOk').checked = document.getElementById('qrHide').checked = false;
-    slipCode = newCode(); acts = []; updateSchedule(); renderPlan();
+    clearPerson(); redraw();
     renderTrackState();
     document.getElementById('pName').focus();
   });
@@ -4536,44 +4590,65 @@ function initQr() {
 const TR_KEY = 'ps-track-v1', TR_ST = { full:'มาครบ', part:'มาไม่ครบ', miss:'ไม่ได้มา' };
 let trTab = 'today';
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// Settings needed to reopen a slip; null when missing or damaged
+function trPlan(p) {
+  const okDays = l => Array.isArray(l) && l.length <= 40 && l.every(isDay);
+  if (!p || !Array.isArray(p.v) || p.v.length !== PLAN_IDS.length || !okDays(p.days) || !Array.isArray(p.acts)) return null;
+  const mv = {}; Object.entries(p.moves || {}).forEach(([i, m]) => { if (/^\d{1,2}$/.test(i) && m && isDay(m.from) && isDay(m.to)) mv[i] = { from:m.from, to:m.to, why:MOVE_WHY.includes(m.why) ? m.why : 'อื่นๆ' }; });
+  const list = p.acts.filter(a => a && ACT_TYPES[a.t]).map(a => ({ t:+a.t, when:+a.when || 0, date:isDay(a.date) ? a.date : '', time:/^\d{2}:\d{2}$/.test(a.time) ? a.time : '', skip:!!a.skip, ...(a.fx && isDay(a.fx.from) && okDays(a.fx.days) ? { fx:{ from:a.fx.from, days:a.fx.days } } : {}) }));
+  return { v:p.v.map(x => typeof x === 'boolean' ? x : String(x).slice(0, 40)), days:p.days, moves:mv, acts:list };
+}
+function trPlanNow() {
+  const rows = qrPlan.rows;
+  return { v:planVals(), days:rows.map(r => r.from || r.iso), moves, acts:acts.map(a => { const days = actDays(a, rows), row = a.when && rows.find(r => r.index === a.when); return days.length ? { ...a, fx:{ from:a.when ? row.iso : a.date, days } } : a; }) };
+}
+function trOpen(code) {
+  const r = trLoad()[code]; if (!r || !r.plan) return;
+  if (unsaved() && !confirm('ข้อมูลที่กรอกไว้บนหน้าจอจะถูกแทนด้วยใบที่เปิด ทำต่อไหม?')) return;
+  clearPerson();
+  PLAN_IDS.forEach((id, i) => { const e = document.getElementById(id); if (e.type === 'checkbox') e.checked = !!r.plan.v[i]; else e.value = r.plan.v[i]; });
+  document.getElementById('lockDayWrap').style.display = document.getElementById('lockDay').checked ? 'block' : 'none';
+  acts = r.plan.acts; moves = r.plan.moves; pins = { key:JSON.stringify(planVals()), days:r.plan.days }; slipCode = code;
+  redraw(); markSafe(); navigateTo('result'); showToast(`เปิดใบ ${codeText()} แล้ว กรอกชื่อใหม่ถ้าจะพิมพ์`);
+}
 function trClean(raw) {
   const out = {}, day = /^\d{4}-\d{2}-\d{2}$/;
   if (raw && typeof raw === 'object') for (const [code, r] of Object.entries(raw)) {
     if (!/^[A-Z0-9]{6}$/.test(code) || !r || !Array.isArray(r.items)) continue;
-    const items = r.items.filter(x => x && day.test(x.d) && typeof x.n === 'string').map(x => ({ d:x.d, n:x.n.slice(0, 80), s:TR_ST[x.s] ? x.s : '', at:day.test(x.at) ? x.at : '', f:day.test(x.f) ? x.f : '' }));
-    if (items.length) out[code] = { made:day.test(r.made) ? r.made : '', items };
+    const items = r.items.filter(x => x && day.test(x.d) && typeof x.n === 'string').map(x => ({ d:x.d, n:x.n.slice(0, 80), s:TR_ST[x.s] ? x.s : '', at:day.test(x.at) ? x.at : '', f:day.test(x.f) ? x.f : '', p:day.test(x.p) ? x.p : '', w:MOVE_WHY.includes(x.w) ? x.w : '' }));
+    if (items.length) out[code] = { made:day.test(r.made) ? r.made : '', items, plan:trPlan(r.plan) };
   }
   return out;
 }
 const trLoad = () => { try { return trClean(JSON.parse(localStorage.getItem(TR_KEY))); } catch { return {}; } };
-function trStore(all) { try { localStorage.setItem(TR_KEY, JSON.stringify(all)); return true; } catch { showToast('บันทึกไม่ได้ เบราว์เซอร์ไม่ให้เก็บข้อมูล'); return false; } }
+function trStore(all) { try { localStorage.setItem(TR_KEY, JSON.stringify(all)); if (!localStorage.getItem(BK_SINCE)) localStorage.setItem(BK_SINCE, evNow().iso); return true; } catch { showToast('บันทึกไม่ได้ เบราว์เซอร์ไม่ให้เก็บข้อมูล'); return false; } }
 
 // What the slip on screen asks for, one entry per day and task
 function trFromPlan() {
-  const items = qrPlan.rows.map(r => ({ d:r.iso, n:`รายงานตัวครั้งที่ ${r.index}` }));
+  const items = qrPlan.rows.map(r => ({ d:r.iso, n:`รายงานตัวครั้งที่ ${r.index}`, p:r.from || '', w:r.why || '' }));
   qrPlan.shown.forEach(({ type, days }) => days.forEach((d, i) => items.push({ d, n:type.name + (days.length > 1 ? ` วันที่ ${i + 1} จาก ${days.length}` : '') })));
-  return items.map(x => ({ ...x, s:'', at:'', f:'' })).sort((a, b) => a.d.localeCompare(b.d));
+  return items.map(x => ({ p:'', w:'', ...x, s:'', at:'', f:'' })).sort((a, b) => a.d.localeCompare(b.d));
 }
 function trSaveNow() {
   const all = trLoad(), old = all[slipCode], now = trFromPlan(); if (!now.length) return;
   const same = (a, b) => a.d === b.d && a.n === b.n;
-  const items = now.map(x => (old && old.items.find(o => same(o, x))) || x);
-  const gone = old ? old.items.filter(o => !o.s && !now.some(x => same(o, x))).length : 0;
+  const items = now.map(x => { const o = old && old.items.find(y => same(y, x)); return o ? { ...x, s:o.s, at:o.at, f:o.f } : x; });
+  const gone = old ? old.items.filter(o => !o.s && !now.some(x => x.n === o.n)).length : 0;
   if (gone && !confirm(`มี ${gone} วันเดิมที่ยังไม่ได้ลงผลและไม่อยู่ในใบบนหน้าจอ จะถูกเอาออก ตรวจว่าใส่กิจกรรมครบแล้ว ให้อัปเดตไหม?`)) return;
   if (old) items.push(...old.items.filter(o => o.s && !now.some(x => same(o, x))));   // keep results already recorded
-  all[slipCode] = { made: old ? old.made : issued(), items: items.sort((a, b) => a.d.localeCompare(b.d)) };
-  if (trStore(all)) { showToast(`บันทึกรหัส ${codeText()} แล้ว`); renderTrack(); }
+  all[slipCode] = { made: old ? old.made : issued(), items: items.sort((a, b) => a.d.localeCompare(b.d)), plan: trPlanNow() };
+  if (trStore(all)) { if (!whoText()) markSafe(); showToast(`บันทึกรหัส ${codeText()} แล้ว`); renderTrack(); }
 }
 const trNeeds = x => (x.s === 'miss' || x.s === 'part') && !x.f;
 function trItem(code, x, i, today, showCode) {
   const gap = evGap(today, x.d), late = !x.s && x.d < today;
-  const info = [x.s && x.at && `ลงผล ${evDate(x.at, { day:'numeric', month:'short' })}`, x.f && `ตามแล้ว ${evDate(x.f, { day:'numeric', month:'short' })}`, late && `เลยมา ${-gap} วัน ยังไม่ได้ลงผล`].filter(Boolean).join(' ');
+  const info = [x.p && `เลื่อนจาก ${fmtTHShort(isoDate(x.p))} ${x.w}`, x.s && x.at && `ลงผล ${evDate(x.at, { day:'numeric', month:'short' })}`, x.f && `ตามแล้ว ${evDate(x.f, { day:'numeric', month:'short' })}`, late && `เลยมา ${-gap} วัน ยังไม่ได้ลงผล`].filter(Boolean).join(' ');
   return `<div class="tr-item"><div>${showCode ? `<span class="tr-code">${code.slice(0, 3)}-${code.slice(3)}</span>` : ''}<b>${esc(x.n)}</b>${weekdayTH(isoDate(x.d))}ที่ ${fmtTHShort(isoDate(x.d))}${info ? `<br>${info}` : ''}</div><div class="tr-set" data-code="${code}" data-i="${i}">${x.d <= today || x.s ? Object.entries(TR_ST).map(([k, t]) => `<button data-st="${k}" aria-pressed="${x.s === k}">${t}</button>`).join('') : ''}${x.s === 'miss' || x.s === 'part' ? `<button data-f aria-pressed="${!!x.f}">${x.f ? 'ยกเลิกตามแล้ว' : 'ตามแล้ว'}</button>` : ''}</div></div>`;
 }
 function trSummary(items) {
   const by = {};
   items.forEach(x => { const n = x.n.replace(/ครั้งที่ \d+$| วันที่ \d+ จาก \d+$/, ''); (by[n] = by[n] || []).push(x); });
-  return Object.entries(by).map(([n, l]) => { const c = k => l.filter(x => x.s === k).length; return `${esc(n)} มา ${c('full')} จาก ${l.length}${c('part') ? ` ไม่ครบ ${c('part')}` : ''}${c('miss') ? ` ขาด ${c('miss')}` : ''}`; }).join(' / ');
+  return Object.entries(by).map(([n, l]) => { const c = k => l.filter(x => x.s === k).length; return `${esc(n)} มา ${c('full')} จาก ${new Set(l.map(x => x.n)).size}${c('part') ? ` ไม่ครบ ${c('part')}` : ''}${c('miss') ? ` ขาด ${c('miss')}` : ''}`; }).join(' / ');
 }
 function renderTrack() {
   const all = trLoad(), today = evNow().iso, find = document.getElementById('trFind').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), el = id => document.getElementById(id);
@@ -4584,13 +4659,13 @@ function renderTrack() {
   const empty = { today:'วันนี้ไม่มีนัดที่บันทึกไว้', open:'ลงผลครบทุกนัดที่ผ่านมาแล้ว', follow:'ไม่มีคนที่ต้องตาม', all:'ยังไม่มีรายการ กด "บันทึกไว้ติดตาม" ในส่วนข้อมูลสำหรับใบนัด' }[trTab];
   const open = new Set([...el('trList').querySelectorAll('details[open]')].map(d => d.dataset.code));
   setHTML(el('trList'), (trTab === 'all'
-    ? codes.map(c => `<li><details data-code="${c}"${open.has(c) ? ' open' : ''}><summary><span class="tr-code">${c.slice(0, 3)}-${c.slice(3)}</span> ${trSummary(all[c].items)}</summary>${all[c].items.map((x, i) => trItem(c, x, i, today, false)).join('')}<div class="tr-item"><div>เลื่อนนัดหรือออกใบใหม่: คำนวณวันใหม่ด้านบน กดใช้รหัสนี้ แล้วกดอัปเดต</div><button class="btn" data-use="${c}">ใช้รหัสนี้กับใบบนหน้าจอ</button><button class="btn" data-rm="${c}">ลบรหัสนี้</button></div></details></li>`)
+    ? codes.map(c => `<li><details data-code="${c}"${open.has(c) ? ' open' : ''}><summary><span class="tr-code">${c.slice(0, 3)}-${c.slice(3)}</span> ${trSummary(all[c].items)}</summary>${all[c].items.map((x, i) => trItem(c, x, i, today, false)).join('')}<div class="tr-item"><div>${all[c].plan ? 'เปิดเพื่อเลื่อนนัด เพิ่มกิจกรรม หรือออก QR ใหม่ แล้วกดอัปเดตรายการติดตาม' : ''}</div>${all[c].plan ? `<button class="btn" data-open="${c}">เปิดใบนี้</button>` : `<button class="btn" data-use="${c}">ใช้รหัสนี้กับใบบนหน้าจอ</button>`}<button class="btn" data-rm="${c}">ลบรหัสนี้</button></div></details></li>`)
     : sets[trTab].map(o => `<li>${trItem(o.code, o.x, o.i, today, true)}</li>`)).join('') || `<li class="tr-empty">${find ? 'ไม่พบรหัสนี้ในรายการ' : empty}</li>`);
-  renderTrackState(all);
+  renderTrackState(all); renderBackup();
 }
 function renderTrackState(all = trLoad()) {
   const old = all[slipCode], now = trFromPlan(), key = l => l.map(x => x.d + x.n).join(), el = id => document.getElementById(id);
-  const saved = old && now.every(x => old.items.some(o => o.d === x.d && o.n === x.n)) && old.items.every(o => o.s || now.some(x => o.d === x.d && o.n === x.n));
+  const saved = old && now.every(x => old.items.some(o => o.d === x.d && o.n === x.n && o.p === x.p && o.w === x.w)) && old.items.every(o => o.s || now.some(x => o.d === x.d && o.n === x.n));
   el('trState').textContent = `รหัสใบนัด ${codeText()} ` + (!now.length ? '' : saved ? 'บันทึกไว้ติดตามแล้ว' : old ? 'วันนัดเปลี่ยนไปจากที่บันทึกไว้ กดปุ่มเพื่ออัปเดต ผลที่ลงไว้ยังอยู่' : 'ยังไม่ได้บันทึกไว้ติดตาม จดรหัสนี้ไว้ในสมุดหรือแฟ้มเพื่อรู้ว่าเป็นของใคร');
   el('trSave').textContent = old ? 'อัปเดตรายการติดตาม' : 'บันทึกไว้ติดตาม';
   el('trSave').disabled = !now.length || !!saved;
@@ -4602,6 +4677,7 @@ function initTrack() {
   el('trTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { trTab = b.dataset.tab; renderTrack(); } });
   el('trList').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.open) return trOpen(b.dataset.open);
     if (b.dataset.use) { slipCode = b.dataset.use; renderQr(); renderTrackState(); navigateTo('person'); showToast(`ใบบนหน้าจอใช้รหัส ${codeText()} แล้ว`); return; }
     const all = trLoad();
     if (b.dataset.rm) { if (!confirm(`ลบรายการติดตามของรหัส ${b.dataset.rm.slice(0, 3)}-${b.dataset.rm.slice(3)}? ผลการมาที่ลงไว้จะหายไป`)) return; delete all[b.dataset.rm]; }
@@ -4613,8 +4689,8 @@ function initTrack() {
     if (trStore(all)) renderTrack();
   });
   el('trOut').addEventListener('click', () => {
-    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(trLoad())], { type:'application/json' }));
-    a.href = u; a.download = `track-${evNow().iso}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4); showToast('สำรองไฟล์แล้ว');
+    saveJson(trLoad(), `track-${evNow().iso}.json`); try { localStorage.removeItem(BK_SINCE); } catch {}
+    renderBackup(); showToast('สำรองไฟล์แล้ว');
   });
   el('trIn').addEventListener('click', () => el('trFile').click());
   el('trFile').addEventListener('change', async e => {
@@ -4659,8 +4735,178 @@ function renderPlan() {
   document.getElementById('slipStart').textContent = start ? fmtTHShort(startOfDay(new Date(start))) : '';
   renderPerson(); renderQr(rows, shown); renderTrackState();
   document.getElementById('slip').classList.toggle('many', plan.length > 12);
-  document.getElementById('slipRows').innerHTML = plan.map(({ iso, row, items }) => { const d = isoDate(iso); return `<tr><td>${row ? row.index : ''}</td><td><b>${weekdayTH(d)}ที่ ${fmtTHShort(d)}</b>${isHol(iso) ? `<small>ตรงกับ${TH_EVENTS[iso][1]}</small>` : ''}</td><td><ul class="slip-do">${row ? '<li>รายงานตัว</li>' : ''}${items.map(x => `<li>${dayText(x, iso)}</li>`).join('')}</ul></td><td></td></tr>`; }).join('');
-  document.getElementById('slipFoot').textContent = 'พิมพ์เมื่อ ' + evDate(evNow().iso, { day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('slipRows').innerHTML = plan.map(({ iso, row, items }) => { const d = isoDate(iso); return `<tr><td>${row ? row.index : ''}</td><td><b>${weekdayTH(d)}ที่ ${fmtTHShort(d)}</b>${row && row.from ? `<small>เลื่อนจาก ${fmtTHShort(isoDate(row.from))}</small>` : ''}${isHol(iso) ? `<small>ตรงกับ${TH_EVENTS[iso][1]}</small>` : ''}</td><td><ul class="slip-do">${row ? '<li>รายงานตัว</li>' : ''}${items.map(x => `<li>${dayText(x, iso)}</li>`).join('')}</ul></td><td></td></tr>`; }).join('');
+  document.getElementById('slipFoot').textContent = (TRIAL ? 'เวอร์ชันทดลอง ' : '') + 'พิมพ์เมื่อ ' + evDate(evNow().iso, { day:'numeric', month:'long', year:'numeric' });
+}
+
+
+// ==================== MOVED DATES ====================
+// computeBaseRows() is the original calculation, untouched. A move replaces one date on top of it.
+const TRIAL = true;
+const PLAN_IDS = ['startDate','intervalMonths','presetArea','count','lockDay','lockedDay','shiftBiz'];
+const MOVE_WHY = ['ติดงาน','ป่วย','เดินทางไม่สะดวก','ธุระครอบครัว','เจ้าหน้าที่เลื่อนให้','อื่นๆ'];
+let moves = {};    // { appointment number: { from, to, why } }, valid only while the calculated date is still "from"
+let pins = null;   // { key, days }: dates already given to the person, used when a saved slip is reopened
+const planVals = () => PLAN_IDS.map(id => { const e = document.getElementById(id); return e.type === 'checkbox' ? e.checked : e.value; });
+function rowFor(index, iso) {
+  const d = isoDate(iso);
+  return { index, date:d, th:fmtTHShort(d), iso, weekday:weekdayTH(d), daysLeft:Math.ceil((d - startOfDay(new Date())) / 864e5), isNonWorking:isNonWorking(d) };
+}
+const isPinned = () => !!pins && pins.key === JSON.stringify(planVals());
+function computeRows() {
+  const base = isPinned() ? pins.days.map((d, i) => rowFor(i + 1, d)) : computeBaseRows();
+  return base.map(r => { const m = moves[r.index]; return m && m.from === r.iso ? { ...rowFor(r.index, m.to), from:m.from, why:m.why } : r; });
+}
+// renderPlan() clears pending table changes, so the warnings are refreshed here too
+function redraw() { updateSchedule(); flagHolidays(); renderPlan(); }
+function planNotes(rows) {
+  const lost = Object.keys(moves).filter(i => !rows.some(r => r.index === +i && r.from)), out = [];
+  if (lost.length) out.push(`ที่เคยเลื่อนนัดครั้งที่ ${lost.join(', ')} ไว้ไม่ถูกใช้ เพราะวันนัดที่คำนวณเปลี่ยนไป`);
+  if (isPinned() && computeBaseRows().map(r => r.iso).join() !== pins.days.join()) out.push('ใบนี้ใช้วันนัดเดิมที่บันทึกไว้ แม้คำนวณใหม่แล้วจะได้วันอื่น เพราะวันหยุดเปลี่ยนไป');
+  return out;
+}
+// '' when appointment i can sit on that date, otherwise the reason it cannot
+function moveStop(i, iso) {
+  const rows = computeRows(), prev = rows.find(r => r.index === i - 1), next = rows.find(r => r.index === i + 1), start = document.getElementById('startDate').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 'เลือกวันใหม่ก่อน';
+  if (iso <= start) return 'ต้องอยู่หลังวันที่มีคำพิพากษา';
+  if (prev && iso <= prev.iso) return `ต้องอยู่หลังนัดครั้งที่ ${prev.index} (${prev.th})`;
+  if (next && iso >= next.iso) return `ต้องอยู่ก่อนนัดครั้งที่ ${next.index} (${next.th})`;
+  return '';
+}
+let mvIndex = 0;
+function renderMove() {
+  const el = id => document.getElementById(id), r = computeRows().find(x => x.index === mvIndex), iso = el('mvDate').value; if (!r) return;
+  const from = r.from || r.iso, stop = iso === r.iso && !r.from ? 'เลือกวันใหม่ที่ไม่ใช่วันเดิม' : moveStop(mvIndex, iso), warn = [];
+  if (!stop) {
+    const p = actProblem([iso]), limit = fmtISO(addMonthsClamped(startOfDay(new Date(el('startDate').value)), 12));
+    if (p) warn.push(p); if (iso < evNow().iso) warn.push('เป็นวันที่ผ่านมาแล้ว');
+    if (+el('count').value <= 4 && iso > limit) warn.push(`เกิน 1 ปีจากวันที่มีคำพิพากษา (${fmtTHShort(isoDate(limit))})`);
+  }
+  el('mvTitle').textContent = `เลื่อนนัดครั้งที่ ${mvIndex}`;
+  el('mvOld').textContent = `วันเดิม ${weekdayTH(isoDate(from))}ที่ ${fmtTHShort(isoDate(from))} ครั้งอื่นไม่เปลี่ยนตาม`;
+  el('mvInfo').innerHTML = stop ? `<span class="stop">${stop}</span>` : `วันใหม่ ${weekdayTH(isoDate(iso))}ที่ ${fmtTHShort(isoDate(iso))}${warn.length ? ` <span class="bad">${warn.join(' และ ')}</span>` : ''}`;
+  el('mvSave').disabled = !!stop; el('mvUndo').hidden = !r.from;
+}
+function initMoves() {
+  const el = id => document.getElementById(id), done = msg => { el('dlg-move').close(); updateSchedule(); showToast(msg); };
+  el('mvWhy').innerHTML = MOVE_WHY.map(w => `<option>${w}</option>`).join('');
+  document.querySelector('#resultTable tbody').addEventListener('click', e => {
+    const b = e.target.closest('[data-mv]'); if (!b) return;
+    mvIndex = +b.dataset.mv; const r = computeRows().find(x => x.index === mvIndex);
+    el('mvDate').value = r.iso; el('mvWhy').value = r.why || MOVE_WHY[0]; renderMove(); el('dlg-move').showModal();
+  });
+  el('mvDate').addEventListener('input', renderMove);
+  el('mvSave').addEventListener('click', () => {
+    const r = computeRows().find(x => x.index === mvIndex), to = el('mvDate').value, from = r.from || r.iso;
+    if (moveStop(mvIndex, to)) return renderMove();
+    if (to === from) delete moves[mvIndex]; else moves[mvIndex] = { from, to, why:el('mvWhy').value };
+    done(to === from ? 'กลับไปใช้วันเดิมแล้ว' : 'เลื่อนนัดแล้ว ใบนัดและ QR เปลี่ยนตาม');
+  });
+  el('mvUndo').addEventListener('click', () => {
+    const r = computeRows().find(x => x.index === mvIndex), stop = moveStop(mvIndex, r.from);
+    if (stop) { el('mvInfo').innerHTML = `<span class="stop">กลับไปวันเดิมไม่ได้ ${stop}</span>`; return; }
+    delete moves[mvIndex]; done('กลับไปใช้วันเดิมแล้ว');
+  });
+}
+
+// ==================== EDITABLE HOLIDAYS ====================
+// Changes sit on top of the built-in list and stay in this browser.
+const HOL_KEY = 'ps-hol-v1', HOL_BASE = Object.fromEntries(Object.entries(TH_EVENTS)), isDay = x => /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(Date.parse(x));
+function holClean(h) {
+  const out = { add:{}, del:[] }; if (!h || typeof h !== 'object') return out;
+  for (const [d, n] of Object.entries(h.add || {})) if (isDay(d) && typeof n === 'string') out.add[d] = n.replace(/[<>&"'`]/g, '').trim().slice(0, 60) || 'วันหยุดเพิ่มเติม';
+  if (Array.isArray(h.del)) out.del = [...new Set(h.del.filter(d => isDay(d) && HOL_BASE[d] && !out.add[d]))];
+  return out;
+}
+const holLoad = () => { try { return holClean(JSON.parse(localStorage.getItem(HOL_KEY))); } catch { return holClean(); } };
+function holApply() {
+  const h = holLoad();
+  Object.keys(TH_EVENTS).forEach(d => delete TH_EVENTS[d]); Object.assign(TH_EVENTS, HOL_BASE);
+  h.del.forEach(d => delete TH_EVENTS[d]); Object.entries(h.add).forEach(([d, n]) => { TH_EVENTS[d] = [1, n]; });
+  TH_HOLIDAYS.clear(); Object.keys(TH_EVENTS).forEach(d => { if (TH_EVENTS[d][0] || d.endsWith('-05-01')) TH_HOLIDAYS.add(d); });
+  return h;
+}
+holApply();
+function holStore(h) {
+  try { localStorage.setItem(HOL_KEY, JSON.stringify(h)); } catch { showToast('บันทึกไม่ได้ เบราว์เซอร์ไม่ให้เก็บข้อมูล'); return; }
+  holRefresh();
+}
+function holRefresh() { holApply(); renderHol(); renderEvents(evNow().iso); updateSchedule(); renderActForm(); }
+function renderHol() {
+  const h = holLoad(), today = evNow().iso, n = Object.keys(h.add).length + h.del.length, off = d => HOL_BASE[d] && (HOL_BASE[d][0] || d.endsWith('-05-01'));
+  document.getElementById('holBtn').textContent = n ? `แก้วันหยุด (แก้ไว้ ${n} วัน)` : 'แก้วันหยุด';
+  document.getElementById('holReset').disabled = !n;
+  const days = [...new Set([...Object.keys(HOL_BASE).filter(off), ...Object.keys(h.add)])].filter(d => d >= today || h.add[d] || h.del.includes(d)).sort();
+  document.getElementById('holList').innerHTML = days.map(d => {
+    const gone = h.del.includes(d), mine = h.add[d];
+    return `<li class="${gone ? 'gone' : ''}"><span>${weekdayTH(isoDate(d))}ที่ ${fmtTHShort(isoDate(d))}<small>${mine || HOL_BASE[d][1]}${mine ? ' (เพิ่มเอง)' : ''}</small></span><button class="btn" data-hol="${d}">${gone ? 'ใช้วันนี้' : 'เอาออก'}</button></li>`;
+  }).join('');
+}
+function initHol() {
+  const el = id => document.getElementById(id);
+  el('holBtn').addEventListener('click', () => { renderHol(); el('dlg-hol').showModal(); });
+  el('holAdd').addEventListener('click', () => {
+    const h = holLoad(), d = el('holDate').value; if (!isDay(d)) return showToast('เลือกวันที่ก่อน');
+    if (TH_HOLIDAYS.has(d) && !h.add[d]) return showToast('วันนี้เป็นวันหยุดในรายการอยู่แล้ว');
+    h.add[d] = el('holName').value || 'วันหยุดเพิ่มเติม'; h.del = h.del.filter(x => x !== d);
+    holStore(holClean(h)); el('holDate').value = el('holName').value = ''; showToast('เพิ่มวันหยุดแล้ว');
+  });
+  el('holList').addEventListener('click', e => {
+    const b = e.target.closest('[data-hol]'); if (!b) return; const h = holLoad(), d = b.dataset.hol;
+    if (h.add[d]) delete h.add[d]; else if (h.del.includes(d)) h.del = h.del.filter(x => x !== d); else h.del.push(d);
+    holStore(h);
+  });
+  el('holReset').addEventListener('click', () => { if (confirm('ลบวันหยุดที่แก้เองทั้งหมด แล้วกลับไปใช้รายการที่มากับระบบ?')) holStore(holClean()); });
+  el('holOut').addEventListener('click', () => { saveJson({ type:'holidays', ...holLoad() }, 'holidays.json'); showToast('ส่งออกแล้ว นำไฟล์ไปเปิดในเครื่องอื่น'); });
+  el('holIn').addEventListener('click', () => el('holFile').click());
+  el('holFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j; try { j = JSON.parse(await f.text()); } catch {}
+    if (!j || j.type !== 'holidays') return showToast('ไฟล์นี้ไม่ใช่ไฟล์วันหยุดของระบบ');
+    if (confirm('ใช้รายการวันหยุดจากไฟล์นี้แทนที่แก้ไว้ในเครื่อง?')) { holStore(holClean(j)); showToast('ใช้วันหยุดจากไฟล์แล้ว'); }
+  });
+  window.addEventListener('storage', e => { if (e.key === HOL_KEY) holRefresh(); });
+  renderHol();
+}
+function saveJson(data, name) {
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(data)], { type:'application/json' }));
+  a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4);
+}
+
+// ==================== KEEPING WORK SAFE ====================
+const BK_SINCE = 'ps-track-since', BK_DAYS = 7, whoText = () => ['pName','pCase','pAddr'].map(id => document.getElementById(id).value.trim()).join('');
+let safeSig = '';
+const workSig = () => JSON.stringify([whoText(), acts, moves]);
+const hasWork = () => !!whoText() || acts.length > 0 || Object.keys(moves).length > 0;
+const markSafe = () => { safeSig = workSig(); };
+const unsaved = () => hasWork() && workSig() !== safeSig;
+function renderBackup() {
+  let since = ''; try { since = localStorage.getItem(BK_SINCE) || ''; } catch {}
+  const n = isDay(since) ? -evGap(evNow().iso, since) : 0, show = n >= BK_DAYS && Object.keys(trLoad()).length > 0;
+  document.getElementById('bkAlert').hidden = !show;
+  if (show) document.getElementById('bkText').textContent = `รายการติดตามมีข้อมูลที่ยังไม่ได้สำรองมา ${n} วัน ถ้าเครื่องเสียข้อมูลจะหาย`;
+}
+function initSafe() {
+  let helper = false;
+  window.addEventListener('beforeprint', () => { helper = document.body.classList.contains('print-helper'); });
+  window.addEventListener('afterprint', () => { if (!helper) markSafe(); });
+  window.addEventListener('beforeunload', e => { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
+  document.getElementById('bkNow').addEventListener('click', () => document.getElementById('trOut').click());
+}
+
+// ==================== TRIAL ====================
+function initTrial() {
+  const el = id => document.getElementById(id);
+  el('trial').hidden = !TRIAL; if (!TRIAL) el('trial').style.display = 'none';
+  el('guideBtn').addEventListener('click', () => el('dlg-guide').showModal());
+  el('sampleBtn').addEventListener('click', () => {
+    if (unsaved() && !confirm('ข้อมูลที่กรอกไว้จะถูกแทนด้วยข้อมูลตัวอย่าง ทำต่อไหม?')) return;
+    clearPerson();
+    const set = { pName:'ตัวอย่าง ทดลองใช้', pCase:'ทดลอง 1/2570', pArea:'', pAddr:'99 หมู่ 9 ตำบลตัวอย่าง', pPlace:'ห้องตัวอย่าง', pTime:'09:00', qrLabel:'ตัวอย่าง', intervalMonths:4, count:4, presetArea:'', startDate:fmtISO(addMonthsClamped(startOfDay(new Date()), -5)) };
+    Object.entries(set).forEach(([id, v]) => { el(id).value = v; });
+    acts = [{ t:0, when:1, date:'', time:'', skip:true }, { t:5, when:3, date:'', time:'13:00', skip:true }];
+    redraw(); markSafe(); navigateTo('result'); showToast('ใส่ข้อมูลตัวอย่างแล้ว');
+  });
 }
 
 // ==================== INIT ====================
@@ -4671,7 +4917,7 @@ function renderPlan() {
 
   const today = startOfDay(new Date());
   document.getElementById('startDate').value = fmtISO(today);
-  initActs(); initPerson(); initQr(); initTrack();
+  initActs(); initPerson(); initQr(); initTrack(); initMoves(); initHol(); initSafe(); initTrial();
   planObs = new MutationObserver(() => { flagHolidays(); renderPlan(); });
   planObs.observe(document.querySelector('#resultTable tbody'), { childList: true });
   updateSchedule();
