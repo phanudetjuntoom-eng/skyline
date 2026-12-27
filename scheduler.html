@@ -753,11 +753,16 @@ html[data-theme="light"] .field input[type="time"] { color-scheme: light; }
   .content > .plan { grid-row: 2 / span 3; max-height: calc(100dvh - 120px); }
   .fab { display: none; }
 }
+/* What has to be done on each day, under the date */
+.day-do { list-style: none; margin-top: 5px; font: 400 13.5px/1.6 var(--sans); }
+.day-do li { display: flex; gap: 8px; align-items: baseline; color: var(--ink); white-space: normal; }
+.day-do i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.act-row .td-num { font-size: 13px; font-weight: 400; color: var(--muted); font-family: var(--sans); }
+.badge-act { background: rgba(var(--accent-rgb),.12); color: var(--accent2); border: 1px solid rgba(var(--accent-rgb),.3); }
 @media print {
-  .slip h2 { font: 600 12.5pt/1.4 var(--head); color: #2e308d; margin: 5mm 0 2mm; break-after: avoid; }
-  .slip .slip-acts th:first-child, .slip .slip-acts td:first-child { width: 52mm; text-align: left; }
-  .slip .slip-acts td:nth-child(3) { width: 24mm; }
-  .slip .slip-acts td:last-child { width: 40mm; }
+  .slip .slip-do { list-style: none; }
+  .slip th:nth-child(2), .slip td:nth-child(2) { width: 62mm; white-space: nowrap; }
+  .slip th:last-child, .slip td:last-child { width: 38mm; }
 }
 
 </style>
@@ -970,7 +975,7 @@ html[data-theme="light"] .field input[type="time"] { color-scheme: light; }
             <thead>
               <tr>
                 <th>ครั้ง</th>
-                <th>วันที่รายงานตัว</th>
+                <th>วันที่และสิ่งที่ต้องทำ</th>
                 <th>ISO</th>
                 <th>วัน</th>
                 <th>เหลือ / ผ่านมา</th>
@@ -1041,9 +1046,7 @@ html[data-theme="light"] .field input[type="time"] { color-scheme: light; }
     <div><b>วันที่มีคำพิพากษา</b><span id="slipStart"></span></div><div><b>พื้นที่</b><span id="slipArea" class="slip-line"></span></div>
     <div><b>สถานที่รายงานตัว</b><span class="slip-line"></span></div><div><b>เวลา</b><span class="slip-line"></span></div>
   </div>
-  <table><thead><tr><th>ครั้งที่</th><th>วันนัดรายงานตัว</th><th>ลงชื่อ / หมายเหตุ</th></tr></thead><tbody id="slipRows"></tbody></table>
-  <div id="slipActs" hidden><h2>กิจกรรมและบริการสังคม</h2>
-  <table class="slip-acts"><thead><tr><th>กิจกรรม</th><th>วันที่</th><th>เวลา</th><th>ลงชื่อ / หมายเหตุ</th></tr></thead><tbody id="slipActRows"></tbody></table></div>
+  <table><thead><tr><th>ครั้งที่</th><th>วันที่</th><th>สิ่งที่ต้องทำ</th><th>ลงชื่อ / หมายเหตุ</th></tr></thead><tbody id="slipRows"></tbody></table>
   <div class="slip-sign"><div><i></i>ผู้ถูกคุมความประพฤติ</div><div><i></i>เจ้าหน้าที่</div></div>
   <p class="slip-foot" id="slipFoot"></p>
 </section>
@@ -1874,7 +1877,7 @@ function tickClock() {
 }
 // Mark appointments that land on a government holiday. Never changes the dates themselves.
 function flagHolidays() {
-  const trs = document.querySelectorAll('#resultTable tbody tr'), hits = [], beyond = [];
+  const trs = document.querySelectorAll('#resultTable tbody tr:not(.act-row)'), hits = [], beyond = [];
   computeRows().forEach((r, i) => {
     const ev = TH_EVENTS[r.iso], cell = trs[i] && trs[i].querySelector('.td-date');
     if (!cell) return;
@@ -1939,10 +1942,12 @@ function renderActForm(rows = computeRows()) {
   if (a.when) actEl('actDate').value = days.length ? rows.find(r => r.index === a.when).iso : '';
   actEl('actSkipRow').hidden = type.days === 1;
   const dup = days.length && acts.some(b => b.t === a.t && actDays(b, rows).some(x => days.includes(x))), bad = actProblem(days);
+  const row = days.length && rows.find(r => r.iso === days[0]);
+  const had = days.length ? [...(row ? [`รายงานตัวครั้งที่ ${row.index}`] : []), ...acts.filter(b => actDays(b, rows).includes(days[0])).map(b => ACT_TYPES[b.t].name)] : [];
   actEl('actAdd').disabled = !days.length || !!dup;
   actEl('actPreview').innerHTML = !days.length ? 'เลือกวันที่ก่อน จะกดวันในปฏิทินก็ได้'
     : dup ? `<span class="bad">มี${type.name}ในวันนี้แล้ว</span>`
-    : `${type.days} วัน: ${actRange(days)}${bad ? ` <span class="bad">${bad}</span>` : ''}`;
+    : `${type.days} วัน: ${actRange(days)}${bad ? ` <span class="bad">${bad}</span>` : ''}${had.length ? `<br>วันที่ ${fmtTHShort(isoDate(days[0]))} มีอยู่แล้ว: ${had.join(', ')}` : ''}`;
 }
 function renderActs(rows) {
   const list = acts.map((a, i) => ({ a, i, type:ACT_TYPES[a.t], days:actDays(a, rows) })).sort((x, y) => (x.days[0] || '9').localeCompare(y.days[0] || '9'));
@@ -1951,10 +1956,37 @@ function renderActs(rows) {
     return `<li><i class="${type.svc ? 'key-svc' : 'key-act'}"></i><div><b>${type.name}</b>${days.length ? `${actRange(days)} (${days.length} วัน)` : ''}${a.when && days.length ? ` ตรงกับนัดครั้งที่ ${a.when}` : ''}${a.time ? ` เวลา ${a.time} น.` : ''}${bad ? `<span class="bad">${bad}</span>` : ''}</div><button class="btn" data-del="${i}" aria-label="ลบ${type.name}">ลบ</button></li>`;
   }).join(''));
   const shown = list.filter(x => x.days.length);
-  actEl('slipActs').hidden = !shown.length;
-  actEl('slipActRows').innerHTML = shown.map(({ a, type, days }) => `<tr><td><b>${type.name}</b></td><td>${days.length === 1 ? weekdayTH(isoDate(days[0])) + 'ที่ ' : ''}${actRange(days)}${days.length > 1 ? ` (${days.length} วัน)` : ''}</td><td>${a.time ? a.time + ' น.' : ''}</td><td></td></tr>`).join('');
   renderActForm(rows);
   return shown;
+}
+// One entry per day that needs action: every appointment, plus the first day of each activity.
+let planObs;
+function dayPlan(rows, shown) {
+  const keys = [...new Set([...rows.map(r => r.iso), ...shown.map(x => x.days[0])])].sort();
+  return keys.map(iso => ({ iso, row: rows.find(r => r.iso === iso), items: shown.filter(x => x.days.includes(iso)) }));
+}
+function dayText({ a, type, days }, iso) {
+  const n = days.length, i = days.indexOf(iso) + 1, time = a.time ? ` เวลา ${a.time} น.` : '';
+  return type.name + (n === 1 ? time : i === 1 ? ` ${n} วัน (${actRange(days)})${time}` : ` วันที่ ${i} จาก ${n}${time}`);
+}
+function renderDayRows(plan) {
+  const body = document.querySelector('#resultTable tbody'), today = startOfDay(new Date());
+  body.querySelectorAll('.act-row, .day-do').forEach(x => x.remove());
+  const trs = [...body.children]; let k = 0;
+  const li = (cls, text) => `<li><i class="${cls}"></i><span>${text}</span></li>`;
+  plan.forEach(({ iso, row, items }) => {
+    const list = items.map(x => li(x.type.svc ? 'key-svc' : 'key-act', dayText(x, iso))).join('');
+    if (row) {
+      const tr = trs[k++];
+      if (list) tr.querySelector('.td-date').parentNode.insertAdjacentHTML('beforeend', `<ul class="day-do">${li('key-meet', `รายงานตัวครั้งที่ ${row.index}`)}${list}</ul>`);
+      return;
+    }
+    const d = isoDate(iso), left = Math.round((d - today) / 864e5), tr = document.createElement('tr'), svc = items.every(x => x.type.svc);
+    tr.className = 'act-row';
+    tr.innerHTML = `<td><span class="td-num">เพิ่ม</span></td><td><span class="td-date">${fmtTHShort(d)}</span><ul class="day-do">${list}</ul></td><td><span class="td-iso">${iso}</span></td><td><span class="td-day">${weekdayTH(d)}</span></td><td><span class="td-days" style="color:var(--${left < 0 ? 'red' : left <= 30 ? 'orange' : 'green'})">${left < 0 ? `${-left} วันที่แล้ว` : left ? `อีก ${left} วัน` : 'วันนี้'}</span></td><td><span class="badge ${svc ? 'badge-future' : 'badge-act'}">${svc ? 'บริการสังคม' : 'กิจกรรม'}</span></td>`;
+    body.insertBefore(tr, trs[k] && plan.some(p => p.row) ? trs[k] : null);
+  });
+  if (planObs) planObs.takeRecords();   // our own rows must not trigger another render
 }
 function initActs() {
   actEl('actType').innerHTML = ACT_TYPES.map((t, i) => `<option value="${i}">${t.name} (${t.svc ? 'ครั้งละ 1' : t.days} วัน)</option>`).join('');
@@ -1977,6 +2009,7 @@ function renderPlan() {
   const isHol = iso => TH_EVENTS[iso] && TH_EVENTS[iso][0];
   const shown = renderActs(rows), on = {};
   shown.forEach(({ type, days }) => days.forEach((x, i) => (on[x] = on[x] || []).push({ type, i, n: days.length })));
+  const plan = dayPlan(rows, shown); renderDayRows(plan);
   const months = [...new Set([...rows.map(r => r.iso), ...Object.keys(on)].map(x => x.slice(0, 7)))].sort();
   setHTML(document.getElementById('planMonths'), months.map(ym => {
     const [y, m] = ym.split('-').map(Number), last = lastDayOfMonth(y, m - 1), cells = Array(new Date(y, m - 1, 1).getDay()).fill('<td></td>'), notes = [];
@@ -1998,8 +2031,8 @@ function renderPlan() {
   document.getElementById('slipStart').textContent = start ? fmtTHShort(startOfDay(new Date(start))) : '';
   area.textContent = sel.value ? sel.selectedOptions[0].textContent.replace(/\s*\(.*/, '') : '';
   area.classList.toggle('slip-line', !sel.value);
-  document.getElementById('slip').classList.toggle('many', rows.length > 12);
-  document.getElementById('slipRows').innerHTML = rows.map(r => `<tr><td>${r.index}</td><td><b>${r.weekday}ที่ ${r.th}</b>${isHol(r.iso) ? `<small>ตรงกับ${TH_EVENTS[r.iso][1]}</small>` : ''}</td><td></td></tr>`).join('');
+  document.getElementById('slip').classList.toggle('many', plan.length > 12);
+  document.getElementById('slipRows').innerHTML = plan.map(({ iso, row, items }) => { const d = isoDate(iso); return `<tr><td>${row ? row.index : ''}</td><td><b>${weekdayTH(d)}ที่ ${fmtTHShort(d)}</b>${isHol(iso) ? `<small>ตรงกับ${TH_EVENTS[iso][1]}</small>` : ''}</td><td><ul class="slip-do">${row ? '<li>รายงานตัว</li>' : ''}${items.map(x => `<li>${dayText(x, iso)}</li>`).join('')}</ul></td><td></td></tr>`; }).join('');
   document.getElementById('slipFoot').textContent = 'พิมพ์เมื่อ ' + evDate(evNow().iso, { day:'numeric', month:'long', year:'numeric' });
 }
 
@@ -2012,7 +2045,8 @@ function renderPlan() {
   const today = startOfDay(new Date());
   document.getElementById('startDate').value = fmtISO(today);
   initActs();
-  new MutationObserver(() => { flagHolidays(); renderPlan(); }).observe(document.querySelector('#resultTable tbody'), { childList: true });
+  planObs = new MutationObserver(() => { flagHolidays(); renderPlan(); });
+  planObs.observe(document.querySelector('#resultTable tbody'), { childList: true });
   updateSchedule();
   updateNavStats();
   tickClock(); setInterval(tickClock, 1000);
