@@ -19,10 +19,12 @@
 <style>
 :root {
   /* dark: shield navy + gold */
-  --bg: #001a2c;
-  --surface: #00233a;
-  --surface2: #042c47;
-  --surface3: #0c3a5a;
+  --bg: #0b1322;
+  --surface: #162136;
+  --surface2: #1d2a42;
+  --surface3: #2a3957;
+  --well: #0f192b;
+  --field: rgba(190,205,240,.38);
   --border: rgba(190,205,240,0.12);
   --border2: rgba(190,205,240,0.22);
   --accent: #8f96ee;
@@ -50,12 +52,14 @@
 
 /* ===== LIGHT MODE (default): white, gold, probation blue ===== */
 html[data-theme="light"] {
-  --bg: #f6f7fc;
+  --bg: #f3ecdd;
   --surface: #ffffff;
-  --surface2: #f6f7fc;
-  --surface3: #e9ebf6;
-  --border: rgba(46,48,141,0.11);
-  --border2: rgba(46,48,141,0.20);
+  --surface2: #faf7ef;
+  --surface3: #ebe4d3;
+  --well: #ffffff;
+  --field: rgba(46,60,100,.45);
+  --border: rgba(92,74,34,0.18);
+  --border2: rgba(92,74,34,0.34);
   --accent: #2e308d;
   --accent2: #2e308d;
   --accent-rgb: 46,48,141;
@@ -644,8 +648,6 @@ thead th { font-size: 12.5px; letter-spacing: 0; text-transform: none; }
 .ev-kind { font-size: 13px; font-weight: 600; color: var(--muted); }
 .ev-kind.off { color: var(--gold); }
 .ev-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
-.ev-alert { flex: 1; min-width: 240px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14.5px; color: var(--ink); background: rgba(217,165,32,.13); border: 1px solid rgba(217,165,32,.45); }
-.ev-alert[hidden] { display: none; }
 .ev-warn { margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; color: var(--ink); background: rgba(217,165,32,.13); border: 1px solid rgba(217,165,32,.45); }
 .ev-warn[hidden] { display: none; }
 dialog { margin: auto; }
@@ -890,6 +892,100 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
 .guide b { color: var(--text); font-weight: 600; }
 @media (min-width: 1400px) { .content > .trial { grid-column: 1 / -1; } .content > .plan { grid-row: 3 / span 6; } }
 
+/* ===== Workbench: navy guide on the left, paper desk, white sheets ===== */
+.sidebar {
+  --surface2: rgba(255,255,255,.07); --surface3: rgba(255,255,255,.14); --border: rgba(255,255,255,.14); --border2: rgba(255,255,255,.26);
+  --text: #fff; --ink: #e4e8f6; --muted: #c3cbe4; --muted2: #aeb9d8; --accent2: #fff; --accent-rgb: 255,255,255;
+  background: #1c2c63 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' fill='none' stroke='%23d9b45a' stroke-opacity='.10'%3E%3Cpath d='M22 1l21 21-21 21L1 22zM22 12l10 10-10 10-10-10z'/%3E%3C/svg%3E"); border-right: 0; color: var(--ink);
+}
+html[data-theme="dark"] .sidebar { background-color: #14214d; }
+.sidebar a.brand:hover .title { color: #f2cf7c; }
+.sidebar .brand-icon { background: #fff; padding: 3px; }
+.sidebar .nav-section { margin-top: 10px; }
+.nav-item.step { display: grid; grid-template-columns: 28px 1fr; gap: 0 10px; align-items: center; padding: 8px 10px 8px 8px; font-size: 15px; color: var(--ink); }
+.step i { grid-row: 1 / span 2; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border2); display: grid; place-items: center; font: 600 14px/1 var(--head); color: var(--ink); }
+.step small { grid-column: 2; font-size: 13px; line-height: 1.4; color: var(--muted); font-weight: 400; }
+.step.done i { background: #d9b45a; border-color: #d9b45a; color: #1c2c63; }
+.step.redo small, .nav-item .count { color: #f2cf7c; font-weight: 600; }
+.nav-item.active { background: rgba(255,255,255,.14); color: #fff; }
+.nav-item .count { margin-left: auto; font-size: 13px; }
+.nav-item .count:empty { display: none; }
+.sidebar .nav-new, .sidebar .nav-new:hover { background: rgba(255,255,255,.1); color: #fff; }
+.nav-new { width: calc(100% - 20px); margin: 8px 10px 4px; justify-content: center; min-height: 42px; }
+.who { display: inline-flex; max-width: min(46vw, 420px); font: 600 14px/1.5 var(--head); color: var(--text); }
+.who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who b { font: 600 14px/1.5 var(--mono); color: var(--accent2); margin-right: 10px; white-space: nowrap; }
+
+.content { max-width: 2400px; }
+.card { border-color: var(--border); }
+.field input, .field select { border-color: var(--field); background: var(--well); }
+.btn { background: var(--surface); }
+.btn-primary { background: var(--primary); }
+
+/* the clock is a reference, not the task: one slim row */
+.today { padding: 16px 24px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 28px; }
+.clock-time { font-size: 32px; }
+.clock-date { font-size: 14px; }
+.ev-list li { padding: 0 12px 0 16px; }
+.ev-list li.soon b { color: var(--gold); }
+.ev-list small { line-height: 1.5; }
+.ev-when { font-weight: 600; } .soon .ev-when { color: var(--gold); }
+.ev-foot { grid-column: auto; flex-direction: column; align-items: stretch; gap: 6px; }
+.ev-foot .btn { justify-content: center; }
+.info-box { background: none; border: 0; padding: 0; font-size: 13px; }
+
+/* counts read as one line, the dates stay the main thing */
+.summary-strip { gap: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.chip { background: none; border: 0; border-left: 1px solid var(--border); border-radius: 0; padding: 8px 16px; display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: baseline; }
+.chip:first-child { border-left: 0; }
+.chip .chip-label { grid-column: 1 / -1; font-size: 13px; }
+.chip .chip-sub { font-size: 13px; }
+@media (min-width: 901px) { .topbar-actions .theme-toggle { display: none; } }   /* the sidebar has the same switch */
+@media (max-width: 1500px) { .today { grid-template-columns: auto minmax(0, 1fr); } .ev-foot { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; } }
+@media (max-width: 1180px) { .today { grid-template-columns: 1fr; } .ev-foot { justify-content: flex-start; } }
+@media (max-width: 640px) { .summary-strip { grid-template-columns: 1fr 1fr; } .chip:nth-child(odd) { border-left: 0; } .chip:nth-child(n+3) { border-top: 1px solid var(--border); } .today { padding: 16px; } .who { max-width: 62vw; } }
+/* very wide screens: the calendar takes the space that used to be empty */
+@media (min-width: 2100px) {
+  .content { grid-template-columns: minmax(0, 1fr) 620px; }
+  .plan-months { grid-template-columns: 1fr 1fr; }
+}
+
+/* ===== One colour per step: the same on the card and in the sidebar ===== */
+:root { --act: #d3a6ee; --act-rgb: 200,140,235; }
+html[data-theme="light"] { --act: #7a3e9d; --act-rgb: 122,62,157; }
+#setup, #nav-setup { --tone: #8cc0f5; --on: #0b1322; } html[data-theme="light"] #setup { --tone: #23609e; --on: #fff; }
+#result, #nav-result { --tone: #b3b8f7; --on: #0b1322; } html[data-theme="light"] #result { --tone: #2e308d; --on: #fff; }
+#acts, #nav-acts { --tone: #d3a6ee; --on: #0b1322; } html[data-theme="light"] #acts { --tone: #7a3e9d; --on: #fff; }
+#person, #nav-person { --tone: #ecc25a; --on: #0b1322; } html[data-theme="light"] #person { --tone: #875a00; --on: #fff; }
+#qr, #nav-qr { --tone: #6fd3d3; --on: #0b1322; } html[data-theme="light"] #qr { --tone: #0c6b70; --on: #fff; }
+#track, #nav-track { --tone: #f5a48f; --on: #0b1322; } html[data-theme="light"] #track { --tone: #a33a24; --on: #fff; }
+#plan, #nav-plan { --tone: #aebcf0; --on: #0b1322; } html[data-theme="light"] #plan { --tone: #1c2c63; --on: #fff; }
+.card[id] > .card-title, .plan > .plan-head {
+  margin: -24px -24px 20px; padding: 13px 24px; border-radius: 11px 11px 0 0; min-height: 56px;
+  background: var(--surface); background: color-mix(in srgb, var(--tone) 15%, var(--surface)); border-bottom: 2px solid var(--tone);
+}
+.card[id] > .card-title, .plan > .plan-head .card-title { color: var(--tone); font-size: 18px; }
+.plan > .plan-head { margin: -24px -24px 14px; }
+.card-title .no { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--tone); color: var(--on); font: 600 15px/1 var(--head); }
+.card-title svg { color: var(--tone); }
+#limitNote { color: var(--ink) !important; font-size: 13px !important; }
+.step i { border-color: var(--tone); color: var(--tone); }
+.step.done i { background: var(--tone); border-color: var(--tone); color: #14214d; }
+.nav-item.active { border-left-color: var(--tone, #d9b45a); }
+.nav-item.step { border-left-width: 4px; }
+/* what a day holds: report, activity, community service */
+.key-act { background: rgba(var(--act-rgb),.2); border-color: var(--act); }
+.plan td.act span { background: rgba(var(--act-rgb),.18); border-color: var(--act); color: var(--act); }
+.plan td.svc span { background: rgba(4,140,100,.16); border-color: var(--green); color: var(--green); }
+.plan td.act.svc span { background: linear-gradient(135deg, rgba(var(--act-rgb),.24) 50%, rgba(4,140,100,.25) 50%); color: var(--text); }
+.plan td.meet span { background: var(--primary); border-color: var(--primary); color: #fff; }
+.plan-notes .a { color: var(--act); }
+.at-what { width: fit-content; padding: 1px 9px; border-radius: 6px; font-weight: 600; color: var(--accent2); background: rgba(var(--accent-rgb),.13); }
+.at-what.act { color: var(--act); background: rgba(var(--act-rgb),.15); }
+.at-what.svc { color: var(--green); background: rgba(4,140,100,.14); }
+@media (min-width: 1400px) { .content > .plan { padding: 24px; padding-top: 24px; } .plan > .plan-head { position: sticky; top: -24px; z-index: 2; } }
+@media (max-width: 640px) { .card[id] > .card-title, .plan > .plan-head { margin: -18px -16px 16px; padding: 11px 16px; } }
+
 </style>
 </head>
 <body>
@@ -905,24 +1001,23 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
       </div>
     </a>
     <nav class="nav">
-      <div class="nav-section">เครื่องมือ</div>
-      <button class="nav-item active" id="nav-setup" onclick="navigateTo('setup')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M21 12h-2M5 12H3M12 21v-2M12 5V3"/></svg>
-        ตั้งค่าการคำนวณ
-      </button>
-      <button class="nav-item" id="nav-result" onclick="navigateTo('result')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-        ผลการคำนวณ
-      </button>
+      <div class="nav-section">ทำใบนัด</div>
+      <button class="nav-item step" id="nav-setup" onclick="navigateTo('setup')"><i aria-hidden="true">1</i><span>ตั้งวันนัด</span><small id="st-setup"></small></button>
+      <button class="nav-item step" id="nav-result" onclick="navigateTo('result')"><i aria-hidden="true">2</i><span>ตรวจวันและลงผล</span><small id="st-result"></small></button>
+      <button class="nav-item step" id="nav-acts" onclick="navigateTo('acts')"><i aria-hidden="true">3</i><span>เพิ่มกิจกรรม</span><small id="st-acts"></small></button>
+      <button class="nav-item step" id="nav-person" onclick="navigateTo('person')"><i aria-hidden="true">4</i><span>ใส่ชื่อและสถานที่</span><small id="st-person"></small></button>
+      <button class="nav-item step" id="nav-qr" onclick="navigateTo('qr')"><i aria-hidden="true">5</i><span>พิมพ์หรือส่ง QR</span><small id="st-qr"></small></button>
+      <button class="btn nav-new" onclick="document.getElementById('pNew').click()">เริ่มคนใหม่</button>
+      <div class="nav-section">งานประจำวัน</div>
       <button class="nav-item" id="nav-track" onclick="navigateTo('track')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 4 1.5M15 19l2 2 5-5"/></svg>
-        ติดตามการมา
+        ติดตามการมา<span class="count" id="trCount"></span>
       </button>
       <button class="nav-item" id="nav-monthly" onclick="navigateTo('monthly')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         ดูวันรายเดือน
       </button>
-      <div class="nav-section" style="margin-top:12px">สถิติวันนี้</div>
+<div hidden>      <div class="nav-section" style="margin-top:12px">สถิติวันนี้</div>
       <div class="nav-stat">
         <div class="label">วันนี้</div>
         <div class="value" id="nav-today">—</div>
@@ -932,6 +1027,7 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
         <div class="label">วันหยุดถัดไป</div>
         <div class="value" id="nav-nexthol" style="font-size:14px">—</div>
       </div>
+</div>
       <div class="nav-section" style="margin-top:12px">การแสดงผล</div>
       <div class="nav-theme" onclick="toggleTheme()" title="เปลี่ยนธีมสว่าง/มืด">
         <span class="nav-theme-label">
@@ -961,14 +1057,7 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
         </button>
         <div>
           <div class="page-title">ระบบคำนวณวันรายงานตัว</div>
-          <div class="breadcrumb">
-            <span style="letter-spacing:.5px;font-weight:600">PROBATION SCHEDULER</span>
-            <span class="breadcrumb-sep">›</span>
-            <span class="breadcrumb-current" id="breadcrumb-current">
-              <span class="bc-dot"></span>
-              <span id="breadcrumb-label">ตั้งค่าการคำนวณ</span>
-            </span>
-          </div>
+          <div class="who" id="whoNow"><b id="whoCode"></b><span id="whoName"></span></div><span id="breadcrumb-label" hidden></span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -989,7 +1078,7 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
         </button>
         <button class="btn btn-primary" id="printTop" onclick="window.print()" title="พิมพ์ใบนัด A4">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
-          พิมพ์
+          พิมพ์ใบนัด
         </button>
       </div>
     </header>
@@ -1005,14 +1094,14 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
         <div><div class="clock-time" id="clockTime" role="timer" aria-label="เวลาประเทศไทย">--:--:--</div><div class="clock-date" id="clockDate"></div></div>
         <ul class="ev-list" id="evList" aria-label="วันหยุดและวันสำคัญที่จะถึง"></ul>
         <div class="ev-warn bk-alert" id="bkAlert" role="status" style="grid-column:1/-1" hidden><span id="bkText"></span><button class="btn" id="bkNow">สำรองตอนนี้</button></div>
-        <div class="ev-foot"><div class="ev-alert" id="evAlert" role="status" hidden></div><button class="btn" id="holBtn">แก้วันหยุด</button><button class="btn" id="evAll">ดูวันหยุดและวันสำคัญทั้งหมด</button></div>
+        <div class="ev-foot"><button class="btn" id="holBtn">แก้วันหยุด</button><button class="btn" id="evAll">ดูวันหยุดและวันสำคัญทั้งหมด</button></div>
       </div>
 
       <!-- Setup card -->
       <div class="card" id="setup">
         <div class="card-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M21 12h-2M5 12H3M12 21v-2M12 5V3"/></svg>
-          ตั้งค่าการคำนวณ
+          <span class="no">1</span>
+          ตั้งวันนัด
         </div>
         <div class="input-grid">
           <div class="field">
@@ -1082,8 +1171,8 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
       <!-- Result card -->
       <div class="card" id="result">
         <div class="card-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-          ผลการคำนวณ
+          <span class="no">2</span>
+          ตรวจวันและลงผล
           <span id="limitNote" style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none"></span>
         </div>
 
@@ -1123,7 +1212,7 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
 
       <!-- Activities and community service -->
       <div class="card" id="acts">
-        <div class="card-title">กิจกรรมและบริการสังคม</div>
+        <div class="card-title"><span class="no">3</span>เพิ่มกิจกรรมและบริการสังคม</div>
         <p class="act-lead">เลือกกิจกรรม แล้วจัดให้ตรงกับวันนัดหรือกำหนดวันเอง</p>
         <div class="input-grid">
           <div class="field"><label for="actType">กิจกรรม</label><select id="actType"></select></div>
@@ -1138,7 +1227,7 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
 
       <!-- Person details: only for the printed slip, never stored or sent -->
       <div class="card" id="person">
-        <div class="card-title">ข้อมูลสำหรับใบนัด</div>
+        <div class="card-title"><span class="no">4</span>ใส่ชื่อและสถานที่</div>
         <p class="act-lead">กรอกแล้วจะขึ้นบนใบนัดตอนพิมพ์ ช่องที่เว้นว่างจะเป็นเส้นให้เขียนเอง</p>
         <div class="input-grid">
           <div class="field"><label for="pName">ชื่อ-สกุล</label><input type="text" id="pName" autocomplete="off" spellcheck="false" maxlength="120"/></div>
@@ -1155,14 +1244,14 @@ html[data-theme="dark"] .form-stack .stop { color: #ff9d94; }
 
       <!-- QR codes -->
       <div class="card" id="qr">
-        <div class="card-title">QR วันนัดในมือถือ</div>
+        <div class="card-title"><span class="no">5</span>พิมพ์หรือส่ง QR</div>
         <div class="qr-two">
           <div class="qr-box">
             <h3>สำหรับเจ้าตัว</h3>
             <p>สแกนแล้วเห็นวันนัดทั้งหมด และเพิ่มลงปฏิทินมือถือให้เตือนได้ QR นี้อยู่บนใบนัดด้วย</p>
             <div class="qr-img" id="qrSelf"></div>
             <label class="qr-check"><input type="checkbox" id="qrHide"/><span>ซ่อนชื่อกิจกรรมใน QR ให้เห็นแค่วันนัด</span></label>
-            <div class="qr-btns"><button class="btn" data-qr="s" data-do="copy">คัดลอกข้อความ</button><button class="btn" data-qr="s" data-do="save">บันทึกรูป QR</button></div>
+            <div class="qr-btns"><button class="btn btn-primary" data-qr="s" onclick="window.print()">พิมพ์ใบนัด</button><button class="btn" data-qr="s" data-do="copy">คัดลอกข้อความ</button><button class="btn" data-qr="s" data-do="save">บันทึกรูป QR</button></div>
           </div>
           <div class="qr-box">
             <h3>สำหรับญาติหรือผู้ใหญ่บ้าน</h3>
@@ -4134,6 +4223,9 @@ function toggleFieldLock(fieldId, checkboxId) {
 const NAV_SECTIONS = [
   { id: 'setup',  navId: 'nav-setup',   label: 'ตั้งค่าการคำนวณ' },
   { id: 'result', navId: 'nav-result',  label: 'ผลการคำนวณ' },
+  { id: 'acts',   navId: 'nav-acts',    label: 'กิจกรรม' },
+  { id: 'person', navId: 'nav-person',  label: 'ข้อมูลสำหรับใบนัด' },
+  { id: 'qr',     navId: 'nav-qr',      label: 'QR' },
   { id: 'track',  navId: 'nav-track',   label: 'ติดตามการมา' },
 ];
 
@@ -4372,12 +4464,8 @@ function renderEvents(today) {
   const kind = d => TH_EVENTS[d][0] ? '<span class="ev-kind off">วันหยุดราชการ</span>' : '<span class="ev-kind">วันสำคัญ</span>';
   document.getElementById('clockDate').textContent = evDate(today, full);
   const up = evUpcoming(today);
-  document.getElementById('evList').innerHTML = up.slice(0,4).map(d => `<li>${kind(d)}<b>${TH_EVENTS[d][1]}</b><small>${evDate(d, short)}</small><small>${evWhen(evGap(today,d))}</small></li>`).join('') || '<li>ยังไม่มีข้อมูลวันหยุดของปีถัดไป</li>';
+  document.getElementById('evList').innerHTML = up.slice(0, 4).map(d => `<li class="${evGap(today,d) <= 7 ? 'soon' : ''}">${kind(d)}<b>${TH_EVENTS[d][1]}</b><small>${evDate(d, short)} <span class="ev-when">${evWhen(evGap(today,d))}</span></small></li>`).join('') || '<li>ยังไม่มีข้อมูลวันหยุดของปีถัดไป</li>';
   document.getElementById('evBody').innerHTML = up.map(d => `<tr><td>${evDate(d, short)}</td><td><strong>${TH_EVENTS[d][1]}</strong><br>${kind(d)}</td><td style="white-space:nowrap">${evWhen(evGap(today,d))}</td></tr>`).join('');
-  // alert when a day falls within the next 7 days
-  const soon = up.filter(d => evGap(today,d) <= 7), box = document.getElementById('evAlert');
-  box.hidden = !soon.length;
-  box.innerHTML = soon.map(d => `<strong>${evWhen(evGap(today,d))}</strong> ${TH_EVENTS[d][1]}${TH_EVENTS[d][0] ? ' (หยุดราชการ)' : ''}`).join('<br>');
   const next = evUpcoming(today, true).find(d => d > today), el = document.getElementById('nav-nexthol');
   if (next) el.innerHTML = `${evDate(next, { day:'numeric', month:'short', year:'numeric' })}<div style="font:400 12px var(--sans);color:var(--muted)">${TH_EVENTS[next][1]}</div>`;
 }
@@ -4531,7 +4619,7 @@ function renderPerson() {
 function clearPerson() {
   ['pName','pCase','pArea','pAddr','pTime','qrLabel','startDate','actDate','actTime'].forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('qrOk').checked = document.getElementById('qrHide').checked = false;
-  slipCode = newCode(); acts = []; moves = {}; pins = null; safeSig = ''; trAt = ''; trFail = false; trWho = {}; trOther = false; trDays.clear();
+  slipCode = newCode(); acts = []; moves = {}; pins = null; safeSig = ''; trAt = ''; trFail = false; trWho = {}; trOther = false; trDays.clear(); given = '';
 }
 function initPerson() {
   const ids = ['pName','pCase','pArea','pAddr','pPlace','pTime'];
@@ -4613,6 +4701,7 @@ function initQr() {
     if (!trEnsure()) return; renderPlan();
     const kind = b.dataset.qr, link = qrLink(kind);
     if (b.dataset.do === 'print') { document.body.classList.add('print-helper'); window.print(); return; }
+    if (kind === 's') { given = givenSig(); renderSteps(); }
     if (b.dataset.do === 'copy') {
       const label = document.getElementById('qrLabel').value.trim();
       const text = kind === 's' ? `วันนัดหมายของคุณ กดดูและเพิ่มลงปฏิทินได้ที่\n${link}` : `ฝากช่วยเตือนวันนัดหมาย${label ? 'ของ ' + label : ''} ล่วงหน้า 1 วันด้วยครับ/ค่ะ\n${link}`;
@@ -4731,7 +4820,7 @@ const trBtns = (s, off) => Object.entries(TR_ST).map(([k, t]) => `<button data-s
 function trCell(d, n, label, ctx, brief) {
   const x = ctx.items.find(y => y.d === d && y.n === n), s = x ? x.s : '', soon = d > ctx.today && !s, old = ctx.items.filter(y => y.n === n && y.d !== d && y.s && !ctx.now.has(y.d + y.n));
   const say = [soon ? !brief && `ลงผลได้ ${fmtTHShort(isoDate(d))}` : !s && d < ctx.today && '<b>ยังไม่ได้ลงผล</b>', ...old.map(y => `นัดเดิม ${fmtTHShort(isoDate(y.d))} ${TR_ST[y.s]}`)].filter(Boolean).join('<br>');
-  return `<div class="at-one">${label ? `<span class="at-what">${label}</span>` : ''}<div class="tr-set" role="group" aria-label="การมา ${n} ${fmtTHShort(isoDate(d))}" data-d="${d}" data-n="${n}">${trBtns(s, soon || ctx.hold)}</div>${say ? `<small>${say}</small>` : ''}</div>`;
+  return `<div class="at-one">${label ? `<span class="at-what ${/^รายงานตัว/.test(n) ? '' : /^ทำบริการ/.test(n) ? 'svc' : 'act'}">${label}</span>` : ''}<div class="tr-set" role="group" aria-label="การมา ${n} ${fmtTHShort(isoDate(d))}" data-d="${d}" data-n="${n}">${trBtns(s, soon || ctx.hold)}</div>${say ? `<small>${say}</small>` : ''}</div>`;
 }
 let trDays = new Set();   // multi-day activities whose daily list is open
 function trRow({ iso, row, items }, ctx) {
@@ -4741,7 +4830,7 @@ function trRow({ iso, row, items }, ctx) {
     if (n === 1 || i) return trCell(iso, trName(type, i, n), many ? type.name + (n > 1 ? ` วันที่ ${i + 1}` : '') : '', ctx);
     const key = type.name + iso, open = trDays.has(key), res = days.map((d, k) => (ctx.items.find(y => y.d === d && y.n === trName(type, k, n)) || {}).s), c = k => res.filter(s => s === k).length, due = days.filter((d, k) => d < ctx.today && !res[k]).length;
     if (open) more.push(`<tr class="act-row at-days"><td colspan="6"><b>${type.name} ลงผลรายวัน</b><ol>${days.map((d, k) => `<li><span>วันที่ ${k + 1} <span>${weekdayTH(isoDate(d))}ที่ ${fmtTHShort(isoDate(d))}</span></span>${trCell(d, trName(type, k, n), '', ctx, true)}</li>`).join('')}</ol></td></tr>`);
-    return `<div class="at-one">${many ? `<span class="at-what">${type.name}</span>` : ''}<div class="at-sum">มา ${c('full')} จาก ${n} วัน${c('part') ? ` ไม่ครบ ${c('part')}` : ''}${c('miss') ? ` ขาด ${c('miss')}` : ''}</div><button class="btn at-more" data-days="${key}" aria-expanded="${open}">${open ? 'ปิดรายวัน' : 'ลงผลรายวัน'}</button>${due ? `<small><b>ยังไม่ได้ลงผล ${due} วัน</b></small>` : ''}</div>`;
+    return `<div class="at-one">${many ? `<span class="at-what ${type.svc ? 'svc' : 'act'}">${type.name}</span>` : ''}<div class="at-sum">มา ${c('full')} จาก ${n} วัน${c('part') ? ` ไม่ครบ ${c('part')}` : ''}${c('miss') ? ` ขาด ${c('miss')}` : ''}</div><button class="btn at-more" data-days="${key}" aria-expanded="${open}">${open ? 'ปิดรายวัน' : 'ลงผลรายวัน'}</button>${due ? `<small><b>ยังไม่ได้ลงผล ${due} วัน</b></small>` : ''}</div>`;
   }).join('');
   return { cell, more: more.join('') };
 }
@@ -4876,7 +4965,7 @@ function renderPlan() {
   document.getElementById('slipBtn').disabled = document.getElementById('pPrint').disabled = document.getElementById('printTop').disabled = !rows.length && !shown.length || trHold();
   const start = document.getElementById('startDate').value;
   document.getElementById('slipStart').textContent = start ? fmtTHShort(startOfDay(new Date(start))) : '';
-  renderPerson(); renderQr(rows, shown); renderTrack();
+  renderPerson(); renderQr(rows, shown); renderTrack(); renderSteps();
   document.getElementById('slip').classList.toggle('many', plan.length > 12);
   document.getElementById('slipRows').innerHTML = plan.map(({ iso, row, items }) => { const d = isoDate(iso); return `<tr><td>${row ? row.index : ''}</td><td><b>${weekdayTH(d)}ที่ ${fmtTHShort(d)}</b>${row && row.from ? `<small>เลื่อนจาก ${fmtTHShort(isoDate(row.from))}</small>` : ''}${isHol(iso) ? `<small>ตรงกับ${TH_EVENTS[iso][1]}</small>` : ''}</td><td><ul class="slip-do">${row ? '<li>รายงานตัว</li>' : ''}${items.map(x => `<li>${dayText(x, iso)}</li>`).join('')}</ul></td><td></td></tr>`; }).join('');
   document.getElementById('slipFoot').textContent = (TRIAL ? 'เวอร์ชันทดลอง ' : '') + 'พิมพ์เมื่อ ' + evDate(evNow().iso, { day:'numeric', month:'long', year:'numeric' });
@@ -5052,6 +5141,31 @@ function initTrial() {
   });
 }
 
+
+// ==================== STEPS ====================
+// The sidebar says how far this slip has got and what is still missing
+let given = '';   // the dates and name as last printed or sent
+const givenSig = () => qrLink('s') + whoText();
+function renderSteps() {
+  const el = id => document.getElementById(id), rows = qrPlan.rows, { items, today } = trCtx(), name = el('pName').value.trim(), kase = el('pCase').value.trim();
+  const due = trFromPlan().filter(x => x.d < today && !(items.find(y => y.d === x.d && y.n === x.n) || {}).s).length, stale = given && given !== givenSig();
+  const set = (id, done, text, redo) => { const b = el('nav-' + id), no = b.dataset.n || (b.dataset.n = b.querySelector('i').textContent); b.classList.toggle('done', !!done); b.classList.toggle('redo', !!redo); b.querySelector('i').textContent = done ? '✓' : no; el('st-' + id).textContent = text; };
+  set('setup', rows.length, rows.length ? 'ตั้งแล้ว' : 'ใส่วันที่มีคำพิพากษา');
+  set('result', rows.length && !due, !rows.length ? 'รอวันนัด' : due ? `ยังไม่ได้ลงผล ${due} รายการ` : `${rows.length} นัด`, due);
+  set('acts', acts.length, acts.length ? `${acts.length} กิจกรรม` : 'ไม่มีก็ข้ามได้');
+  set('person', name && kase, name ? kase ? 'ใส่แล้ว' : 'ยังไม่ใส่เลขคดี' : 'ยังไม่ใส่ชื่อ');
+  set('qr', given && !stale, stale ? 'ข้อมูลเปลี่ยน ต้องออกใบใหม่' : given ? 'ออกใบนัดแล้ว' : 'ยังไม่ได้ออกใบนัด', stale);
+  el('whoCode').textContent = rows.length ? codeText() : ''; el('whoName').textContent = name || (rows.length ? 'ยังไม่ใส่ชื่อ' : 'ยังไม่ได้ตั้งวันนัด');
+  let n = 0; Object.values(trLoad()).forEach(r => r.items.forEach(x => { if (!x.s && x.d <= today) n++; }));
+  el('trCount').textContent = n || ''; el('trCount').title = n ? `รอลงผล ${n} รายการ` : '';
+}
+function initSteps() {
+  let helper = false;
+  window.addEventListener('beforeprint', () => { helper = document.body.classList.contains('print-helper'); });
+  window.addEventListener('afterprint', () => { if (!helper) { given = givenSig(); renderSteps(); } });
+  ['pName','pCase','pTime','pPlace','pTel'].forEach(id => document.getElementById(id).addEventListener('input', renderSteps));
+}
+
 // ==================== INIT ====================
 (function init() {
   // Theme init — respect saved preference, otherwise the white theme
@@ -5060,7 +5174,7 @@ function initTrial() {
 
   const today = startOfDay(new Date());
   document.getElementById('startDate').value = fmtISO(today);
-  initActs(); initPerson(); initQr(); initTrack(); initMoves(); initHol(); initSafe(); initTrial();
+  initActs(); initPerson(); initQr(); initTrack(); initMoves(); initHol(); initSafe(); initTrial(); initSteps();
   planObs = new MutationObserver(() => { flagHolidays(); renderPlan(); });
   planObs.observe(document.querySelector('#resultTable tbody'), { childList: true });
   updateSchedule();
